@@ -1,0 +1,21 @@
+{
+  "name": "@promptvault/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "icons": "node scripts/gen-icons.mjs",
+    "package": "node build.mjs && cd dist && zip -r ../promptvault-extension.zip . >/dev/null && echo zipped",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@promptvault/core": "*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "vitest": "^2.1.0",
+    "jsdom": "^25.0.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "PromptVault",
+  "version": "0.1.0",
+  "description": "Store reusable AI prompts in your own Google Drive and inject them into any text field.",
+  "action": { "default_popup": "popup.html", "default_title": "PromptVault" },
+  "options_page": "dashboard.html",
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "permissions": ["contextMenus", "storage", "scripting", "activeTab", "clipboardWrite", "identity", "alarms"],
+  "host_permissions": ["<all_urls>", "https://www.googleapis.com/*", "https://accounts.google.com/*"],
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}
