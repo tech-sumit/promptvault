@@ -1,1 +1,85 @@
-<!doctype html><meta charset="utf-8"><title>PromptVault</title><body><script src="dashboard.js"></script></body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PromptVault</title>
+  <style>
+    :root { --accent:#185fa5; --accent-bg:#e6f1fb; --line:#e4e4df; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px system-ui, sans-serif; color:#1f2330; background:#fafafa; }
+    header { display:flex; align-items:center; gap:10px; padding:12px 20px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; }
+    header b { font-size:18px; }
+    .grow { flex:1; }
+    .pill { display:inline-block; background:var(--accent-bg); color:var(--accent); border-radius:8px; padding:2px 10px; font-size:13px; }
+    button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px; }
+    button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    input, textarea, select { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
+    main { max-width:1000px; margin:0 auto; padding:18px 20px; }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:16px; }
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .dot { width:10px; height:10px; border-radius:50%; background:#c33; display:inline-block; }
+    .dot.on { background:#3a3; }
+    .chips { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
+    .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:4px 12px; cursor:pointer; font-size:13px; }
+    .chip.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+    .card .title { font-weight:600; }
+    .card .preview { color:#555; font-size:13px; max-height:4.5em; overflow:hidden; }
+    .card img { max-width:100%; border-radius:8px; }
+    .card .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; }
+    .tags { font-size:12px; color:#777; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; }
+    .modal { background:#fff; border-radius:12px; padding:18px; width:min(560px,92vw); max-height:90vh; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+    .modal input, .modal textarea, .modal select { width:100%; }
+    .muted { color:#777; font-size:13px; }
+    details summary { cursor:pointer; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="pill">PV</span><b>PromptVault</b>
+    <span class="grow"></span>
+    <span id="sync-pill" class="muted"></span>
+  </header>
+
+  <main>
+    <div class="panel">
+      <div class="row">
+        <span id="drive-dot" class="dot"></span>
+        <span id="drive-status">Not connected</span>
+        <span class="grow"></span>
+        <button id="sync-now">Sync now</button>
+        <button id="sync-drive">Sync from Drive</button>
+        <button id="disconnect">Disconnect</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <input id="clientId" class="grow" placeholder="Google OAuth Client ID" />
+        <button id="save-id">Save ID</button>
+        <button id="connect" class="primary">Connect</button>
+      </div>
+      <details style="margin-top:10px;">
+        <summary class="muted">Setup help (redirect URI)</summary>
+        <p class="muted">Authorized redirect URI: <span id="redirect"></span></p>
+      </details>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <input id="search" class="grow" placeholder="Search…" />
+        <button id="new" class="primary">+ New prompt</button>
+        <button id="export">Export</button>
+        <button id="import">Import</button>
+        <input id="import-file" type="file" accept="application/json" hidden />
+      </div>
+      <div id="chips" class="chips"></div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div id="modal-root"></div>
+  <script src="dashboard.js"></script>
+</body>
+</html>
