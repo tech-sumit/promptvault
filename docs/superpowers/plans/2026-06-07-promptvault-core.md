@@ -738,8 +738,14 @@ describe('ensureFolder', () => {
 
 describe('readVault', () => {
   test('returns null doc when vault.json is absent', async () => {
+    // Two routes: the folder lookup (matched by 'mimeType') and the vault-file
+    // lookup. The vault query is URL-encoded, so we match on the substring
+    // 'vault.json' (the filename survives encodeURIComponent; ' in parents '
+    // would become 'in%20parents%20' and never match). The folder query does
+    // not contain 'vault.json', so the routes stay distinct.
     const { drive } = clientWith([
       { match: 'mimeType', json: { files: [{ id: 'folder1' }] } }, // folder query
+      { match: 'vault.json', json: { files: [] } },               // vault-file query
     ]);
     const r = await drive.readVault();
     expect(r.doc).toBeNull();
@@ -918,15 +924,7 @@ export class DriveClient {
 - [ ] **Step 4: Run tests to verify they pass**
 
 Run: `npm -w packages/core run test`
-Expected: PASS. (Note: the `readVault` "absent" test seeds only the folder query route; `_findVaultFile`'s vault query is unmatched → `routeFetch` returns 404 → `_authFetch` throws. To keep that test green, the route `{ match: 'mimeType', ... }` matches the folder lookup and the vault lookup query string contains `in parents`, not `mimeType`; add a second route `{ match: 'in parents', json: { files: [] } }`.)
-
-Update the `readVault` test's routes to:
-```js
-const { drive } = clientWith([
-  { match: 'mimeType', json: { files: [{ id: 'folder1' }] } },
-  { match: 'in parents', json: { files: [] } },
-]);
-```
+Expected: PASS — all drive tests plus the prior suites. (The `readVault` "absent" test already includes both routes in Step 1, matching the vault-file query on the encoding-safe substring `vault.json`. `routeFetch` compares the raw URL, and Drive queries are `encodeURIComponent`-encoded, so a route matching `in parents` would NOT match `in%20parents` — always match on substrings that survive encoding, e.g. `vault.json`, `mimeType`, `q=`, `/userinfo`, `/files`.)
 
 - [ ] **Step 5: Commit**
 
