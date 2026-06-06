@@ -89,6 +89,7 @@ export function createController({ vault, account, configured = true }) {
 
     async upload(file) { return vault.upload(file); },
     get(id) { return vault.get(id); },
+    async imageBlob(p) { return vault.blob(p.drive.id); },
 
     exportJson() { return JSON.stringify(vault.list(), null, 2); },
 
