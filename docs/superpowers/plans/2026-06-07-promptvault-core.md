@@ -438,8 +438,12 @@ export function mergeVaults(local, remote) {
     }
 
     if (winner && tomb > winner.updated) {
+      // A live prompt (on either side) is removed by a newer tombstone.
+      // `winner` is always set here, so count unconditionally — this covers the
+      // case where the local prompt is already gone and the remote's live copy
+      // is the one being tombstoned (the "delete not resurrected" scenario).
       tombstones[id] = tomb;
-      if (lp) deleted++;
+      deleted++;
       continue;
     }
     if (winner) {
