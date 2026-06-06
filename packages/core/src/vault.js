@@ -38,6 +38,13 @@ export function createVault({ auth, cache, drive = new DriveClient(auth), folder
     off(event, fn) {
       if (event === 'change') listeners.delete(fn);
     },
+    async ready() {
+      const stored = await cache.load();
+      doc = stored || emptyDoc();
+      hydrated = true;
+      emit();
+      return this;
+    },
 
     list() {
       return livePrompts();

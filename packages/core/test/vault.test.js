@@ -42,6 +42,23 @@ describe('local CRUD', () => {
     await vault.remove(p.id);
     expect(fn).toHaveBeenCalledTimes(2);
   });
+
+  test('ready() force-loads the cache so a fresh vault can list without mutating', async () => {
+    const cache = new MemoryCache();
+    const auth = new FakeAuth();
+    // First vault writes a prompt (persists to cache).
+    const v1 = createVault({ auth, cache, drive: new FakeDrive() });
+    await v1.save({ body: 'hello', category: 'snippet' });
+    // Second vault sharing the cache sees nothing until ready().
+    const v2 = createVault({ auth, cache, drive: new FakeDrive() });
+    expect(v2.list()).toHaveLength(0);
+    await v2.ready();
+    expect(v2.list()).toHaveLength(1);
+    // ready() re-reads on each call (reflects later external writes).
+    await v1.save({ body: 'second', category: 'snippet' });
+    await v2.ready();
+    expect(v2.list()).toHaveLength(2);
+  });
 });
 
 describe('sync', () => {
