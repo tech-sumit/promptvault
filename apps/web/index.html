@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PromptVault — your AI prompts, in your own Google Drive</title>
+  <meta name="description" content="PromptVault stores your reusable AI prompts in your own Google Drive and lets you reuse them across Claude, ChatGPT, Gemini and any text field. Free, private, no backend." />
+  <meta property="og:title" content="PromptVault" />
+  <meta property="og:description" content="Your AI prompts, stored in your own Google Drive. Free and private." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root { --accent:#185fa5; --accent-bg:#e6f1fb; --line:#e4e4df; --ink:#1f2330; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:16px/1.6 system-ui, sans-serif; color:var(--ink); }
+    a { color:var(--accent); }
+    .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+    header { display:flex; align-items:center; gap:10px; padding:16px 0; }
+    header b { font-size:20px; flex:1; }
+    .btn { display:inline-block; border:1px solid var(--accent); border-radius:10px; padding:10px 18px; text-decoration:none; }
+    .btn.primary { background:var(--accent); color:#fff; }
+    .hero { text-align:center; padding:64px 0 40px; }
+    .hero h1 { font-size:40px; margin:0 0 12px; }
+    .hero p { font-size:19px; color:#444; max-width:680px; margin:0 auto 24px; }
+    .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:40px 0; }
+    .card { border:1px solid var(--line); border-radius:12px; padding:18px; }
+    .card h3 { margin:0 0 6px; }
+    .pill { display:inline-block; background:var(--accent-bg); color:var(--accent); border-radius:8px; padding:2px 10px; font-size:13px; }
+    section h2 { font-size:26px; }
+    ol { line-height:1.9; }
+    footer { border-top:1px solid var(--line); margin-top:48px; padding:24px 0; color:#777; font-size:14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="pill">PV</span><b>PromptVault</b>
+      <a class="btn" href="/app">Open the app</a>
+    </header>
+
+    <section class="hero">
+      <h1>Your AI prompts, in your own Google Drive.</h1>
+      <p>Save reusable prefaces, guardrails, personas and snippets once — reuse them across Claude, ChatGPT, Gemini, and any text field. Free, private, and backed by storage you already own.</p>
+      <div class="cta">
+        <a class="btn primary" href="/app">Open the web app</a>
+        <a class="btn" href="#how">How it works</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card"><h3>Bring your own storage</h3><p>Prompts live in a <code>vault.json</code> in your Google Drive. No server, no account to create, nothing for us to host.</p></div>
+      <div class="card"><h3>Everywhere you type</h3><p>The companion browser extension injects any prompt into the page you're on. The web app manages your library.</p></div>
+      <div class="card"><h3>Organize &amp; reuse</h3><p>Categories, tags, search, and media attachments. Find the right prompt in a second.</p></div>
+      <div class="card"><h3>Private by design</h3><p>No telemetry, no analytics, least-privilege Drive access. Your prompts never touch our servers — because there aren't any.</p></div>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <ol>
+        <li>Open the web app and <b>Sign in with Google</b>.</li>
+        <li>PromptVault creates a <b>PromptVault</b> folder in your Drive and stores your prompts there.</li>
+        <li>Install the browser extension to inject prompts into any AI tool. The app and extension share the same library.</li>
+      </ol>
+    </section>
+
+    <footer>
+      <div class="wrap">PromptVault · Free &amp; private · <a href="/app">Open the app</a></div>
+    </footer>
+  </div>
+</body>
+</html>
