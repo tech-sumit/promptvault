@@ -1,1 +1,58 @@
-<!doctype html><meta charset="utf-8"><title>PromptVault Setup</title><body><script src="onboarding.js"></script></body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PromptVault Setup</title>
+  <style>
+    :root { --accent:#185fa5; --accent-bg:#e6f1fb; --line:#e4e4df; }
+    body { max-width: 720px; margin: 40px auto; padding: 0 20px; font: 15px/1.5 system-ui, sans-serif; color:#1f2330; }
+    h1 { margin-bottom: 4px; }
+    .card { border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:16px 0; }
+    code, .uri { background:#f5f6f8; padding:2px 6px; border-radius:6px; font-family: ui-monospace, monospace; }
+    .uri { display:inline-block; word-break: break-all; }
+    ol { padding-left: 20px; }
+    input { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+    button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:8px 14px; }
+    button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .row { display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap: wrap; }
+    #status { margin-top:10px; color:#444; }
+    .muted { color:#777; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Welcome to PromptVault</h1>
+  <p class="muted">Your prompts are stored in <b>your own Google Drive</b>. No server, no telemetry. One-time setup takes about 3 minutes.</p>
+
+  <div class="card">
+    <h3>1 · Create a Google OAuth Client ID</h3>
+    <ol>
+      <li>Open <code>console.cloud.google.com</code> and create a project.</li>
+      <li>Enable the <b>Google Drive API</b>.</li>
+      <li>OAuth consent screen → External → add yourself as a <b>Test user</b>.</li>
+      <li>Credentials → Create OAuth client ID → <b>Web application</b>.</li>
+      <li>Add this <b>Authorized redirect URI</b>:
+        <div class="row"><span id="redirect" class="uri"></span><button id="copy-redirect">Copy</button></div>
+      </li>
+      <li>Copy the generated <b>Client ID</b> and paste it below.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>2 · Connect</h3>
+    <input id="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com" />
+    <div class="row">
+      <button id="save-id">Save ID</button>
+      <button id="connect" class="primary">Connect Google Drive</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <div class="card" id="done" hidden>
+    <h3>✓ You're set</h3>
+    <p>Your vault is ready. Open the dashboard to manage prompts.</p>
+    <button id="open-dash" class="primary">Open dashboard</button>
+  </div>
+
+  <script src="onboarding.js"></script>
+</body>
+</html>
