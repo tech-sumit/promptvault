@@ -33,8 +33,9 @@ export function mergeVaults(local, remote) {
     }
 
     if (winner && tomb > winner.updated) {
+      // A live prompt (on either side) is removed by a newer tombstone.
       tombstones[id] = tomb;
-      if (lp) deleted++;
+      deleted++;
       continue;
     }
     if (winner) {
