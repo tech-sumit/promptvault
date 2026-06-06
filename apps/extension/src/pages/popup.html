@@ -1,1 +1,51 @@
-<!doctype html><meta charset="utf-8"><title>PromptVault</title><body><script src="popup.js"></script></body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PromptVault</title>
+  <style>
+    :root { --accent:#185fa5; --accent-bg:#e6f1fb; --line:#e4e4df; }
+    * { box-sizing: border-box; }
+    body { width: 340px; margin: 0; font: 14px system-ui, sans-serif; color: #1f2330; }
+    header { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); }
+    header b { flex:1; }
+    button { font: inherit; cursor: pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; }
+    button.primary { background: var(--accent); color:#fff; border-color: var(--accent); }
+    #search { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
+    .wrap { padding:10px 12px; }
+    #list { max-height: 340px; overflow:auto; display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+    .item { border:1px solid var(--line); border-radius:10px; padding:8px; }
+    .pill { display:inline-block; background:var(--accent-bg); color:var(--accent); border-radius:8px; padding:1px 8px; font-size:12px; }
+    .title { font-weight:600; margin:4px 0; }
+    .preview { color:#555; font-size:12px; max-height:2.6em; overflow:hidden; }
+    .row { display:flex; gap:6px; margin-top:6px; }
+    .muted { color:#888; }
+    .add { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; display:flex; flex-direction:column; gap:6px; }
+    .add input, .add textarea, .add select { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="pill">PV</span><b>PromptVault</b>
+    <button id="open-dash" title="Dashboard">⚙</button>
+  </header>
+
+  <section id="gate" class="wrap" hidden>
+    <p>Connect Google Drive to start using PromptVault.</p>
+    <button id="open-setup" class="primary">Finish setup</button>
+  </section>
+
+  <section id="main" class="wrap" hidden>
+    <input id="search" placeholder="Search prompts…" />
+    <div id="list"></div>
+    <div class="add">
+      <input id="a-title" placeholder="Title (optional)" />
+      <textarea id="a-body" rows="2" placeholder="Prompt text…"></textarea>
+      <select id="a-cat"></select>
+      <button id="add" class="primary">Add</button>
+    </div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>
