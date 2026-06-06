@@ -706,7 +706,7 @@ export function createController({ vault, account, configured = true }) {
       emit();
     },
 
-    async save(input) { await vault.save(input); refresh(); emit(); debouncedSync(); },
+    async save(input) { const rec = await vault.save(input); refresh(); emit(); debouncedSync(); return rec; },
     async remove(id) { await vault.remove(id); refresh(); emit(); debouncedSync(); },
 
     setSearch(q) { state.search = q; emit(); },
