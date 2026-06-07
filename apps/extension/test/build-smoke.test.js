@@ -20,11 +20,14 @@ describe('build smoke', () => {
     }
   });
 
-  test('manifest.json is valid JSON with MV3 + required permissions', () => {
+  test('manifest.json is valid JSON with MV3 + the required (minimal) permissions', () => {
     const m = JSON.parse(readFileSync(p('manifest.json'), 'utf8'));
     expect(m.manifest_version).toBe(3);
-    for (const perm of ['contextMenus', 'storage', 'identity', 'alarms', 'scripting', 'activeTab', 'clipboardWrite']) {
+    for (const perm of ['contextMenus', 'storage', 'identity', 'alarms', 'clipboardWrite']) {
       expect(m.permissions).toContain(perm);
     }
+    // Trimmed for Web Store review — these are unused/redundant and must NOT be present.
+    expect(m.permissions).not.toContain('scripting');
+    expect(m.permissions).not.toContain('activeTab');
   });
 });
