@@ -118,11 +118,26 @@
     .cat-hint { color:var(--muted); font-size:12.5px; margin-top:5px; }
 
     .dropzone {
-      border:1.5px dashed var(--line); border-radius:10px; padding:14px;
-      text-align:center; background:var(--bg); transition: border-color 140ms ease, background 140ms ease;
+      border:1.5px dashed #c6ceda; border-radius:10px; padding:16px;
+      text-align:center; background:var(--bg); color:var(--muted); font-size:13px;
+      transition: border-color 140ms ease, background 140ms ease;
     }
-    .dropzone:hover { border-color: var(--accent); background: var(--accent-bg); }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-bg); }
     .dropzone .pick { color:var(--accent); font-weight:600; cursor:pointer; }
+    .media-preview { display:flex; gap:12px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:10px; }
+    .media-preview img { width:56px; height:56px; object-fit:cover; border-radius:8px; flex:none; }
+    .media-preview .fileicon { width:56px; height:56px; border-radius:8px; background:var(--accent-bg); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:24px; flex:none; }
+    .media-preview .meta { flex:1; min-width:0; text-align:left; }
+    .media-preview .meta .nm { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .drop-overlay {
+      position:fixed; inset:0; z-index:200; background:rgba(24,95,165,.12); backdrop-filter:blur(2px);
+      display:flex; align-items:center; justify-content:center; pointer-events:none;
+    }
+    .drop-overlay[hidden] { display:none; }
+    .drop-overlay .box {
+      background:#fff; border:2px dashed var(--accent); border-radius:16px; padding:26px 38px;
+      font-size:17px; font-weight:600; color:var(--accent-dark); box-shadow:0 20px 60px rgba(15,23,42,.22);
+    }
     .upstatus { font-size:13px; margin-top:8px; }
     .upstatus.ok { color: var(--ok); }
     .upstatus.err { color: var(--danger); }
@@ -184,7 +199,7 @@
     <div class="panel">
       <div class="row">
         <input id="search" class="grow" placeholder="Search prompts…" autocomplete="off" />
-        <button id="new" class="primary">+ New prompt</button>
+        <button id="new" class="primary">+ New item</button>
         <button id="export">Export</button>
         <button id="import">Import</button>
         <input id="import-file" type="file" accept="application/json" hidden />
@@ -196,6 +211,7 @@
   </main>
 
   <div id="modal-root"></div>
+  <div id="drop-overlay" class="drop-overlay" hidden><div class="box">⬆️ Drop a file to add a media item</div></div>
   <script src="dashboard.js"></script>
 </body>
 </html>
