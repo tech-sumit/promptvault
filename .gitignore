@@ -4,6 +4,7 @@ node_modules/
 *.log
 dist/
 *.zip
+.firebase/
 .env
 .env.*
 !.env.example
