@@ -4,3 +4,9 @@ node_modules/
 *.log
 dist/
 *.zip
+.env
+.env.*
+!.env.example
+client_secret*.json
+*service-account*.json
+*serviceaccount*.json
