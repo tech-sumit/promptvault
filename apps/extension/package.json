@@ -8,6 +8,8 @@
     "dev": "node build.mjs --watch",
     "icons": "node scripts/gen-icons.mjs",
     "package": "node build.mjs && cd dist && zip -r ../promptvault-extension.zip . >/dev/null && echo zipped",
+    "store-images": "bash store-assets/render.sh",
+    "release": "npm run icons && npm run build && npm run package && echo '\\nUpload apps/extension/promptvault-extension.zip · listing fields: store-assets/DASHBOARD-FIELDS.md'",
     "test": "vitest run"
   },
   "dependencies": {

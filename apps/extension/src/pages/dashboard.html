@@ -4,76 +4,192 @@
   <meta charset="utf-8" />
   <title>PromptVault</title>
   <style>
-    :root { --accent:#185fa5; --accent-bg:#e6f1fb; --line:#e4e4df; }
+    :root {
+      --accent:#185fa5; --accent-dark:#0d4073; --accent-bg:#e6f1fb;
+      --ink:#1f2330; --muted:#5b6470; --line:#e7e9ee; --bg:#f7f9fc;
+      --danger:#c0392b; --ok:#2e7d32;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font:15px system-ui, sans-serif; color:#1f2330; background:#fafafa; }
-    header { display:flex; align-items:center; gap:10px; padding:12px 20px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; }
+    body {
+      margin:0; font:15px -apple-system, system-ui, sans-serif; color:var(--ink);
+      background:var(--bg);
+    }
+    header {
+      display:flex; align-items:center; gap:12px; padding:12px 24px; background:#fff;
+      border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10;
+    }
+    header .mark { display:flex; }
     header b { font-size:18px; }
     .grow { flex:1; }
-    .pill { display:inline-block; background:var(--accent-bg); color:var(--accent); border-radius:8px; padding:2px 10px; font-size:13px; }
-    button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px; }
+    .status-dot {
+      display:inline-flex; align-items:center; gap:7px; font-size:13px; color:var(--muted);
+    }
+    .status-dot .dot { width:9px; height:9px; border-radius:50%; background:#c0392b; }
+    .status-dot .dot.on { background: var(--ok); }
+
+    .pill {
+      display:inline-block; background:var(--accent-bg); color:var(--accent);
+      border-radius:8px; padding:2px 10px; font-size:12px; font-weight:600;
+      text-transform:capitalize;
+    }
+    button {
+      font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff;
+      color:var(--ink); border-radius:8px; padding:8px 13px;
+      transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    }
+    button:hover { border-color:#cfd4dd; box-shadow:0 1px 3px rgba(15,23,42,.08); }
+    button:active { transform: translateY(1px); }
     button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-    input, textarea, select { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
-    main { max-width:1000px; margin:0 auto; padding:18px 20px; }
-    .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:16px; }
+    button.primary:hover { background:var(--accent-dark); border-color:var(--accent-dark); }
+    button.danger { color:var(--danger); border-color:#eccfca; }
+    button.danger:hover { background:#fbe9e7; border-color:#e3b6af; }
+    button.sm { padding:5px 10px; font-size:13px; }
+    button:disabled { opacity:.55; cursor:default; box-shadow:none; transform:none; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    input, textarea, select {
+      font:inherit; color:var(--ink); padding:9px 11px; border:1px solid var(--line);
+      border-radius:8px; background:#fff;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline:none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+    main { max-width:1040px; margin:0 auto; padding:20px 24px 60px; }
+    .panel {
+      background:#fff; border:1px solid var(--line); border-radius:12px;
+      padding:16px 18px; margin-bottom:16px; box-shadow:0 1px 2px rgba(15,23,42,.03);
+    }
     .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    .dot { width:10px; height:10px; border-radius:50%; background:#c33; display:inline-block; }
-    .dot.on { background:#3a3; }
-    .chips { display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; }
-    .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:4px 12px; cursor:pointer; font-size:13px; }
+
+    .chips { display:flex; gap:7px; flex-wrap:wrap; margin-top:14px; }
+    .chip {
+      border:1px solid var(--line); background:#fff; color:var(--ink);
+      border-radius:999px; padding:5px 13px; cursor:pointer; font-size:13px;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .chip:hover { border-color:#cfd4dd; }
     .chip.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
-    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; }
-    .card .title { font-weight:600; }
-    .card .preview { color:#555; font-size:13px; max-height:4.5em; overflow:hidden; }
-    .card img { max-width:100%; border-radius:8px; }
-    .card .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; }
-    .tags { font-size:12px; color:#777; }
-    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; }
-    .modal { background:#fff; border-radius:12px; padding:18px; width:min(560px,92vw); max-height:90vh; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+    .chip .count { opacity:.7; font-variant-numeric: tabular-nums; }
+
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+    .card {
+      background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px;
+      display:flex; flex-direction:column; gap:7px;
+      transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    }
+    .card:hover { border-color:#d4dae3; box-shadow:0 3px 12px rgba(15,23,42,.07); transform: translateY(-1px); }
+    .card .title { font-weight:600; line-height:1.3; }
+    .card .preview { color:var(--muted); font-size:13px; line-height:1.45; max-height:4.5em; overflow:hidden; }
+    .card img { max-width:100%; border-radius:8px; border:1px solid var(--line); }
+    .card .card-link { color:var(--accent); font-size:13px; text-decoration:none; }
+    .card .card-link:hover { text-decoration:underline; }
+    .card .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; padding-top:4px; }
+    .tags { font-size:12px; color:var(--muted); }
+
+    .muted { color:var(--muted); font-size:13px; }
+
+    /* empty state */
+    .empty { text-align:center; padding:56px 20px; }
+    .empty .mark { display:flex; justify-content:center; margin-bottom:16px; }
+    .empty h2 { margin:0 0 6px; font-size:18px; }
+    .empty p { margin:0 auto 18px; color:var(--muted); max-width:340px; line-height:1.5; }
+    .empty .actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+
+    /* modal */
+    .modal-bg {
+      position:fixed; inset:0; background:rgba(15,23,42,.45);
+      display:flex; align-items:center; justify-content:center; padding:20px; z-index:100;
+      animation: fade 140ms ease;
+    }
+    .modal {
+      background:#fff; border-radius:14px; padding:20px 22px; width:min(580px,94vw);
+      max-height:92vh; overflow:auto; display:flex; flex-direction:column; gap:12px;
+      box-shadow:0 24px 60px rgba(15,23,42,.3); animation: pop 140ms ease;
+    }
+    .modal h3 { margin:0; font-size:18px; }
+    .modal label { font-size:13px; font-weight:500; color:var(--muted); display:block; margin-bottom:5px; }
+    .modal .field { display:flex; flex-direction:column; }
     .modal input, .modal textarea, .modal select { width:100%; }
-    .muted { color:#777; font-size:13px; }
-    details summary { cursor:pointer; }
-    a { color:var(--accent); }
+    .modal textarea { resize:vertical; min-height:120px; line-height:1.5; }
+    .modal .footer { display:flex; gap:8px; justify-content:flex-end; margin-top:4px; }
+    .modal .footer .grow { flex:1; }
+    .cat-hint { color:var(--muted); font-size:12.5px; margin-top:5px; }
+
+    .dropzone {
+      border:1.5px dashed var(--line); border-radius:10px; padding:14px;
+      text-align:center; background:var(--bg); transition: border-color 140ms ease, background 140ms ease;
+    }
+    .dropzone:hover { border-color: var(--accent); background: var(--accent-bg); }
+    .dropzone .pick { color:var(--accent); font-weight:600; cursor:pointer; }
+    .upstatus { font-size:13px; margin-top:8px; }
+    .upstatus.ok { color: var(--ok); }
+    .upstatus.err { color: var(--danger); }
+    .upstatus.busy { color: var(--muted); }
+
+    @keyframes fade { from { opacity:0; } }
+    @keyframes pop { from { opacity:0; transform: translateY(8px) scale(.98); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, button, .card { transition: none !important; }
+      .modal-bg, .modal { animation: none; }
+    }
+
+    /* toast */
+    #pv-toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(8px);
+      background: #1f2330; color: #fff; padding: 10px 18px; border-radius: 8px;
+      font-size: 13.5px; max-width: 90vw; box-shadow: 0 6px 24px rgba(15,23,42,.28);
+      opacity: 0; pointer-events: none; z-index: 9999;
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+    #pv-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #pv-toast.error { background: var(--danger); }
+    @media (prefers-reduced-motion: reduce) {
+      #pv-toast { transition: opacity 140ms ease; transform: translateX(-50%); }
+      #pv-toast.show { transform: translateX(-50%); }
+    }
   </style>
 </head>
 <body>
   <header>
-    <span class="pill">PV</span><b>PromptVault</b>
+    <span class="mark" id="brand"></span><b>PromptVault</b>
     <span class="grow"></span>
-    <span id="sync-pill" class="muted"></span>
+    <span id="sync-status" class="status-dot"><span class="dot" id="header-dot"></span><span id="sync-label">Not connected</span></span>
   </header>
 
   <main>
     <div class="panel">
       <div class="row">
-        <span id="drive-dot" class="dot"></span>
-        <span id="drive-status">Not connected</span>
+        <span class="status-dot"><span id="drive-dot" class="dot"></span><span id="drive-status">Not connected</span></span>
         <span class="grow"></span>
-        <button id="sync-now">Sync now</button>
-        <button id="sync-drive">Sync from Drive</button>
-        <button id="disconnect">Disconnect</button>
+        <button id="sync-now" class="sm">Sync now</button>
+        <button id="sync-drive" class="sm">Import from Drive</button>
+        <button id="disconnect" class="sm danger">Disconnect</button>
       </div>
-      <div class="row" style="margin-top:10px;">
-        <input id="clientId" class="grow" placeholder="Google OAuth Client ID" />
+      <div class="row" style="margin-top:12px;">
+        <input id="clientId" class="grow" placeholder="Google OAuth Client ID" autocomplete="off" />
         <button id="save-id">Save ID</button>
         <button id="connect" class="primary">Connect</button>
       </div>
       <details style="margin-top:10px;">
-        <summary class="muted">Setup help (redirect URI)</summary>
-        <p class="muted">Authorized redirect URI: <span id="redirect"></span></p>
+        <summary class="muted" style="cursor:pointer;">Setup help — Authorized redirect URI</summary>
+        <div class="row" style="margin-top:8px;">
+          <code id="redirect" style="word-break:break-all;background:#eef1f6;padding:4px 8px;border-radius:6px;font-size:12.5px;"></code>
+          <button id="copy-redirect" class="sm">Copy</button>
+        </div>
       </details>
     </div>
 
     <div class="panel">
       <div class="row">
-        <input id="search" class="grow" placeholder="Search…" />
+        <input id="search" class="grow" placeholder="Search prompts…" autocomplete="off" />
         <button id="new" class="primary">+ New prompt</button>
         <button id="export">Export</button>
         <button id="import">Import</button>
         <input id="import-file" type="file" accept="application/json" hidden />
       </div>
-      <div id="chips" class="chips"></div>
+      <div id="chips" class="chips" role="group" aria-label="Filter by category"></div>
     </div>
 
     <div id="grid" class="grid"></div>

@@ -1,80 +1,160 @@
 import { getVault } from '../host/vault-factory.js';
 import { getSettings } from '../host/settings.js';
 import { escapeHtml } from '../ui/escape.js';
+import { markSvg, toast, flashButton } from '../ui/widgets.js';
 import { CATEGORIES } from '@promptvault/core';
 
 const $ = (s) => document.querySelector(s);
 let vault;
+let connected = false;
 
 function fillCategories() {
-  $('#a-cat').innerHTML = CATEGORIES.map((c) => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
+  $('#a-cat').innerHTML = CATEGORIES
+    .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`)
+    .join('');
 }
 
-async function render() {
-  const connected = (await getSettings()).account != null;
-  $('#gate').hidden = connected;
-  $('#main').hidden = !connected;
-  if (!connected) return;
-
+function renderList() {
   const q = $('#search').value.toLowerCase();
   const items = vault.list().filter((p) =>
     !q || `${p.title} ${p.body} ${p.tags.join(' ')}`.toLowerCase().includes(q));
 
-  $('#list').innerHTML = items.length
-    ? items.map((p) => `
-        <div class="item">
-          <span class="pill">${escapeHtml(p.category)}</span>
-          <div class="title">${escapeHtml(p.title)}</div>
-          <div class="preview">${escapeHtml(p.body.slice(0, 140))}</div>
-          <div class="row">
-            <button class="primary" data-inject="${escapeHtml(p.id)}">Inject</button>
-            <button data-copy="${escapeHtml(p.id)}">Copy</button>
+  if (!items.length) {
+    if (q) {
+      $('#list').innerHTML = '<p class="muted" style="text-align:center;padding:18px 0;">No prompts match your search.</p>';
+    } else {
+      $('#list').innerHTML = `
+        <div class="state" style="padding:20px 8px 8px;">
+          <span class="mark">${markSvg(40)}</span>
+          <h2>No prompts yet</h2>
+          <p>Add your first reusable prompt, or manage your library in the dashboard.</p>
+          <div class="actions">
+            <button id="empty-add" class="primary">Add a prompt</button>
+            <button id="empty-dash">Open dashboard</button>
           </div>
-        </div>`).join('')
-    : '<p class="muted">No prompts match.</p>';
+        </div>`;
+      $('#empty-add').addEventListener('click', () => openAdd());
+      $('#empty-dash').addEventListener('click', () => chrome.runtime.openOptionsPage());
+    }
+    return;
+  }
+
+  $('#list').innerHTML = items.map((p) => `
+    <div class="item">
+      <span class="pill">${escapeHtml(p.category)}</span>
+      <div class="title">${escapeHtml(p.title)}</div>
+      <div class="preview">${escapeHtml(p.body.slice(0, 140))}</div>
+      <div class="row">
+        <button class="primary" data-inject="${escapeHtml(p.id)}">Inject</button>
+        <button data-copy="${escapeHtml(p.id)}">Copy</button>
+      </div>
+    </div>`).join('');
 }
 
-function inject(id) {
+function showView() {
+  $('#loading').hidden = true;
+  $('#gate').hidden = connected;
+  $('#main').hidden = !connected;
+  if (connected) renderList();
+}
+
+function inject(id, btn) {
   const p = vault.get(id);
   if (!p) return;
+  flashButton(btn, 'Injecting…', 800);
   chrome.runtime.sendMessage({ type: 'PV_INJECT_ACTIVE', text: p.body }, (resp) => {
-    if (resp && (resp.ok || resp.copied)) window.close();
-    else navigator.clipboard.writeText(p.body).then(() => window.close(), () => {});
+    if (resp && resp.ok) {
+      flashButton(btn, 'Injected ✓', 500);
+      setTimeout(() => window.close(), 350);
+    } else if (resp && resp.copied) {
+      toast('No text field here — copied to clipboard');
+      setTimeout(() => window.close(), 900);
+    } else {
+      navigator.clipboard.writeText(p.body).then(
+        () => { toast('No text field here — copied to clipboard'); setTimeout(() => window.close(), 900); },
+        () => toast('Could not inject or copy', { error: true }),
+      );
+    }
   });
+}
+
+function openAdd() {
+  $('#add-form').hidden = false;
+  $('#add-toggle').setAttribute('aria-expanded', 'true');
+  $('#add-toggle').hidden = true;
+  $('#a-body').focus();
+}
+
+function closeAdd() {
+  $('#add-form').hidden = true;
+  $('#add-toggle').hidden = false;
+  $('#add-toggle').setAttribute('aria-expanded', 'false');
+  $('#a-title').value = '';
+  $('#a-body').value = '';
+}
+
+async function saveAdd() {
+  const body = $('#a-body').value.trim();
+  if (!body) { toast('Enter some prompt text first', { error: true }); $('#a-body').focus(); return; }
+  try {
+    await vault.save({ title: $('#a-title').value.trim(), body, category: $('#a-cat').value });
+    closeAdd();
+    renderList();
+    toast('Prompt saved ✓');
+  } catch {
+    toast('Could not save prompt', { error: true });
+  }
 }
 
 async function init() {
+  $('#brand').innerHTML = markSvg(22);
+  $('#gate-mark').innerHTML = markSvg(48);
   fillCategories();
+
   vault = await getVault();
   await vault.ready();
+  connected = (await getSettings()).account != null;
+  showView();
+  if (connected) $('#search').focus();
 
-  $('#search').addEventListener('input', render);
+  $('#search').addEventListener('input', renderList);
   $('#open-setup').addEventListener('click', () => chrome.tabs.create({ url: 'onboarding.html' }));
   $('#open-dash').addEventListener('click', () => chrome.runtime.openOptionsPage());
-  $('#add').addEventListener('click', async () => {
-    const body = $('#a-body').value.trim();
-    if (!body) return;
-    await vault.save({ title: $('#a-title').value.trim(), body, category: $('#a-cat').value });
-    $('#a-title').value = ''; $('#a-body').value = '';
-    render();
+
+  $('#add-toggle').addEventListener('click', openAdd);
+  $('#add-cancel').addEventListener('click', closeAdd);
+  $('#add').addEventListener('click', saveAdd);
+  $('#a-body').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveAdd(); }
   });
+  $('#a-title').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('#a-body').focus(); }
+  });
+
   $('#list').addEventListener('click', (e) => {
-    const inj = e.target.getAttribute('data-inject');
-    const cp = e.target.getAttribute('data-copy');
-    if (inj) inject(inj);
-    if (cp) {
-      const p = vault.get(cp);
-      if (p) {
-        navigator.clipboard.writeText(p.body);
-        e.target.textContent = 'Copied';
-        setTimeout(() => { e.target.textContent = 'Copy'; }, 900);
-      }
+    const injBtn = e.target.closest('[data-inject]');
+    const cpBtn = e.target.closest('[data-copy]');
+    if (injBtn) { inject(injBtn.getAttribute('data-inject'), injBtn); return; }
+    if (cpBtn) {
+      const p = vault.get(cpBtn.getAttribute('data-copy'));
+      if (p) navigator.clipboard.writeText(p.body).then(
+        () => flashButton(cpBtn, 'Copied ✓'),
+        () => toast('Could not copy', { error: true }),
+      );
     }
   });
-  chrome.storage.onChanged.addListener(async (c, area) => {
-    if (area === 'local' && (c.pv_doc || c.settings)) { await vault.ready(); render(); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#add-form').hidden) closeAdd();
   });
-  render();
+
+  chrome.storage.onChanged.addListener(async (c, area) => {
+    if (area === 'local' && (c.pv_doc || c.settings)) {
+      await vault.ready();
+      connected = (await getSettings()).account != null;
+      showView();
+    }
+  });
 }
 
 init();

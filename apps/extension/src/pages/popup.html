@@ -4,45 +4,144 @@
   <meta charset="utf-8" />
   <title>PromptVault</title>
   <style>
-    :root { --accent:#185fa5; --accent-bg:#e6f1fb; --line:#e4e4df; }
+    :root {
+      --accent:#185fa5; --accent-dark:#0d4073; --accent-bg:#e6f1fb;
+      --ink:#1f2330; --muted:#5b6470; --line:#e7e9ee; --bg:#f7f9fc;
+      --danger:#c0392b; --ok:#2e7d32;
+    }
     * { box-sizing: border-box; }
-    body { width: 340px; margin: 0; font: 14px system-ui, sans-serif; color: #1f2330; }
-    header { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); }
-    header b { flex:1; }
-    button { font: inherit; cursor: pointer; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; }
+    body {
+      width: 340px; margin: 0; background: var(--bg); color: var(--ink);
+      font: 14px -apple-system, system-ui, sans-serif;
+    }
+    header {
+      display:flex; align-items:center; gap:8px; padding:10px 12px;
+      background:#fff; border-bottom:1px solid var(--line);
+    }
+    header .mark { display:flex; }
+    header b { flex:1; font-size:15px; }
+    button {
+      font: inherit; cursor: pointer; border:1px solid var(--line); background:#fff;
+      color: var(--ink); border-radius:8px; padding:6px 10px;
+      transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    }
+    button:hover { border-color:#cfd4dd; box-shadow:0 1px 3px rgba(15,23,42,.08); }
+    button:active { transform: translateY(1px); }
     button.primary { background: var(--accent); color:#fff; border-color: var(--accent); }
-    #search { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
+    button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    button.ghost { background: transparent; border-color: transparent; }
+    button.ghost:hover { background: var(--accent-bg); box-shadow:none; }
+    button.icon { padding:6px 8px; font-size:15px; line-height:1; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    input, textarea, select {
+      font:inherit; color:var(--ink); padding:8px 10px;
+      border:1px solid var(--line); border-radius:8px; background:#fff;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline:none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+    #search { width:100%; }
     .wrap { padding:10px 12px; }
-    #list { max-height: 340px; overflow:auto; display:flex; flex-direction:column; gap:8px; margin-top:8px; }
-    .item { border:1px solid var(--line); border-radius:10px; padding:8px; }
-    .pill { display:inline-block; background:var(--accent-bg); color:var(--accent); border-radius:8px; padding:1px 8px; font-size:12px; }
-    .title { font-weight:600; margin:4px 0; }
-    .preview { color:#555; font-size:12px; max-height:2.6em; overflow:hidden; }
-    .row { display:flex; gap:6px; margin-top:6px; }
-    .muted { color:#888; }
-    .add { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; display:flex; flex-direction:column; gap:6px; }
-    .add input, .add textarea, .add select { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+    #list {
+      max-height: 360px; overflow:auto; display:flex; flex-direction:column;
+      gap:8px; margin-top:10px;
+    }
+    .item {
+      border:1px solid var(--line); border-radius:12px; padding:10px; background:#fff;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .item:hover { border-color:#d4dae3; box-shadow:0 1px 4px rgba(15,23,42,.06); }
+    .pill {
+      display:inline-block; background:var(--accent-bg); color:var(--accent);
+      border-radius:8px; padding:2px 8px; font-size:11px; font-weight:600;
+      text-transform:capitalize; letter-spacing:.01em;
+    }
+    .title { font-weight:600; margin:6px 0 2px; line-height:1.3; }
+    .preview { color:var(--muted); font-size:12px; line-height:1.4; max-height:2.8em; overflow:hidden; }
+    .row { display:flex; gap:6px; margin-top:8px; }
+    .row button { flex:0 0 auto; }
+    .muted { color:var(--muted); }
+
+    /* states */
+    .state { text-align:center; padding:26px 16px 22px; }
+    .state .mark { display:flex; justify-content:center; margin-bottom:12px; }
+    .state h2 { margin:0 0 4px; font-size:15px; }
+    .state p { margin:0 auto 14px; color:var(--muted); font-size:13px; max-width:240px; line-height:1.45; }
+    .state .actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+
+    .spinner {
+      width:22px; height:22px; border:2.5px solid var(--accent-bg);
+      border-top-color: var(--accent); border-radius:50%;
+      animation: spin .7s linear infinite; margin:0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* quick add */
+    .add-toggle {
+      width:100%; margin-top:10px; text-align:left; color:var(--accent);
+      border-style:dashed; font-weight:500;
+    }
+    .add { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+    .add input, .add textarea, .add select { width:100%; }
+    .add textarea { resize:vertical; min-height:48px; }
+    .add .add-actions { display:flex; gap:6px; }
+    .add .add-actions button { flex:1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, button { transition: none !important; }
+      .spinner { animation-duration: 1.4s; }
+    }
+    #pv-toast {
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(8px);
+      background: #1f2330; color: #fff; padding: 8px 14px; border-radius: 8px;
+      font-size: 12.5px; max-width: 90vw; box-shadow: 0 6px 24px rgba(15,23,42,.28);
+      opacity: 0; pointer-events: none; z-index: 9999;
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+    #pv-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #pv-toast.error { background: var(--danger); }
+    @media (prefers-reduced-motion: reduce) {
+      #pv-toast { transition: opacity 140ms ease; transform: translateX(-50%); }
+      #pv-toast.show { transform: translateX(-50%); }
+    }
   </style>
 </head>
 <body>
   <header>
-    <span class="pill">PV</span><b>PromptVault</b>
-    <button id="open-dash" title="Dashboard">⚙</button>
+    <span class="mark" id="brand"></span><b>PromptVault</b>
+    <button id="open-dash" class="icon ghost" title="Open dashboard" aria-label="Open dashboard">⚙</button>
   </header>
 
-  <section id="gate" class="wrap" hidden>
-    <p>Connect Google Drive to start using PromptVault.</p>
-    <button id="open-setup" class="primary">Finish setup</button>
+  <section id="loading" class="wrap state">
+    <div class="spinner"></div>
+    <p style="margin-top:14px;">Loading your vault…</p>
+  </section>
+
+  <section id="gate" class="wrap state" hidden>
+    <span class="mark" id="gate-mark"></span>
+    <h2>Connect to get started</h2>
+    <p>PromptVault keeps your prompts in your own Google Drive. Finish a quick one-time setup to begin.</p>
+    <div class="actions">
+      <button id="open-setup" class="primary">Finish setup</button>
+    </div>
   </section>
 
   <section id="main" class="wrap" hidden>
-    <input id="search" placeholder="Search prompts…" />
-    <div id="list"></div>
-    <div class="add">
-      <input id="a-title" placeholder="Title (optional)" />
-      <textarea id="a-body" rows="2" placeholder="Prompt text…"></textarea>
-      <select id="a-cat"></select>
-      <button id="add" class="primary">Add</button>
+    <input id="search" placeholder="Search prompts…" autocomplete="off" />
+    <div id="list" aria-live="polite"></div>
+
+    <button id="add-toggle" class="add-toggle" aria-expanded="false">+ Quick add</button>
+    <div class="add" id="add-form" hidden>
+      <input id="a-title" placeholder="Title (optional)" autocomplete="off" />
+      <textarea id="a-body" rows="2" placeholder="Prompt text… (Enter to save)"></textarea>
+      <select id="a-cat" aria-label="Category"></select>
+      <div class="add-actions">
+        <button id="add" class="primary">Save prompt</button>
+        <button id="add-cancel" type="button">Cancel</button>
+      </div>
     </div>
   </section>
 
