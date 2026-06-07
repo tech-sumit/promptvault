@@ -34,7 +34,8 @@ npm -w apps/web run dev         # http://localhost:5173 (landing) and /app (port
 `.github/workflows/deploy-web.yml` tests core + web, builds `apps/web`, and deploys to
 Firebase Hosting (live channel) whenever `apps/web/**`, `packages/core/**`, or the lockfile
 changes on `main` (also runnable via "Run workflow"). Configure these in the GitHub repo
-(**Settings → Secrets and variables → Actions**):
+(**Settings → Secrets and variables → Actions**). **Step-by-step instructions for
+obtaining each value are in [SETUP-SECRETS.md](./SETUP-SECRETS.md).**
 
 | Kind | Name | Value |
 |---|---|---|
