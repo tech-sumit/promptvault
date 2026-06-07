@@ -18,7 +18,11 @@ export class ConflictError extends Error {
 export class DriveClient {
   constructor(auth, { fetch = globalThis.fetch, folderId = null } = {}) {
     this.auth = auth;
-    this.fetch = fetch;
+    // The browser's fetch must be invoked with `this === window`/worker global,
+    // otherwise calling it as `this.fetch(...)` throws "Illegal invocation".
+    // Bind to the global so stored calls are safe; injected test fetches are
+    // plain functions and unaffected by the bind.
+    this.fetch = typeof fetch === 'function' ? fetch.bind(globalThis) : fetch;
     this.folderId = folderId;
   }
 
