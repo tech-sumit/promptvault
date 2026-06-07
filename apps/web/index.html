@@ -10,63 +10,106 @@
   <meta property="og:title" content="PromptVault" />
   <meta property="og:description" content="Your AI prompts, stored in your own Google Drive. Free and private." />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://prompt-vault-01.web.app/apple-touch-icon.png" />
   <style>
-    :root { --accent:#185fa5; --accent-bg:#e6f1fb; --line:#e4e4df; --ink:#1f2330; }
+    :root {
+      --accent:#185fa5; --accent-dark:#0d4073; --accent-bg:#e6f1fb;
+      --ink:#1f2330; --muted:#5b6470; --line:#e7e9ee; --bg:#f7f9fc;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; font:16px/1.6 system-ui, sans-serif; color:var(--ink); }
+    body { margin:0; font:16px/1.6 -apple-system, system-ui, sans-serif; color:var(--ink); background:#fff; }
     a { color:var(--accent); }
-    .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
-    header { display:flex; align-items:center; gap:10px; padding:16px 0; }
-    header b { font-size:20px; flex:1; }
-    .btn { display:inline-block; border:1px solid var(--accent); border-radius:10px; padding:10px 18px; text-decoration:none; }
-    .btn.primary { background:var(--accent); color:#fff; }
-    .hero { text-align:center; padding:64px 0 40px; }
-    .hero h1 { font-size:40px; margin:0 0 12px; }
-    .hero p { font-size:19px; color:#444; max-width:680px; margin:0 auto 24px; }
+    .wrap { max-width:980px; margin:0 auto; padding:0 20px; }
+
+    header { display:flex; align-items:center; gap:10px; padding:16px 0; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:9px; font-size:20px; font-weight:700; flex:1; letter-spacing:-0.01em; }
+    .brand .accent { color:var(--accent); }
+
+    .btn {
+      display:inline-block; border:1px solid var(--line); border-radius:8px; padding:10px 18px;
+      text-decoration:none; color:var(--ink); background:#fff; font-weight:500;
+      transition:background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    }
+    .btn:hover { background:#f1f4f9; }
+    .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .btn.primary:hover { background:var(--accent-dark); border-color:var(--accent-dark); }
+    .btn.muted { color:var(--muted); cursor:default; }
+    .btn.muted:hover { background:#fff; }
+    a.btn:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+    .hero { text-align:center; padding:56px 0 36px; }
+    .hero svg { display:block; margin:0 auto 18px; }
+    .hero h1 { font-size:42px; line-height:1.12; margin:0 0 14px; letter-spacing:-0.02em; }
+    .hero h1 .accent { color:var(--accent); }
+    .hero p { font-size:19px; color:var(--muted); max-width:600px; margin:0 auto 26px; }
     .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:40px 0; }
-    .card { border:1px solid var(--line); border-radius:12px; padding:18px; }
-    .card h3 { margin:0 0 6px; }
-    .pill { display:inline-block; background:var(--accent-bg); color:var(--accent); border-radius:8px; padding:2px 10px; font-size:13px; }
-    section h2 { font-size:26px; }
-    ol { line-height:1.9; }
-    footer { border-top:1px solid var(--line); margin-top:48px; padding:24px 0; color:#777; font-size:14px; }
+
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:44px 0; }
+    .card { border:1px solid var(--line); border-radius:12px; padding:20px; background:#fff; transition:box-shadow 140ms ease, transform 140ms ease; }
+    .card:hover { box-shadow:0 6px 20px rgba(31,35,48,.07); transform:translateY(-2px); }
+    .card .ico { font-size:24px; line-height:1; margin-bottom:10px; display:block; }
+    .card h3 { margin:0 0 6px; font-size:17px; }
+    .card p { margin:0; color:var(--muted); font-size:15px; }
+
+    section h2 { font-size:26px; letter-spacing:-0.01em; }
+    .steps { list-style:none; counter-reset:step; padding:0; margin:20px 0 0; display:grid; gap:14px; }
+    .steps li { counter-increment:step; position:relative; padding:14px 16px 14px 56px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .steps li::before {
+      content:counter(step); position:absolute; left:16px; top:50%; transform:translateY(-50%);
+      width:28px; height:28px; border-radius:8px; background:var(--accent-bg); color:var(--accent);
+      font-weight:700; display:flex; align-items:center; justify-content:center;
+    }
+
+    .privacy { margin:44px 0; padding:18px 20px; border-radius:12px; background:var(--accent-bg); color:var(--accent-dark);
+      text-align:center; font-weight:600; font-size:15px; }
+
+    footer { border-top:1px solid var(--line); margin-top:48px; padding:24px 0; color:var(--muted); font-size:14px; }
+    footer a { color:var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) { *, .btn, .card { transition:none !important; } .card:hover { transform:none; } }
+    @media (max-width: 560px) { .hero h1 { font-size:32px; } .hero p { font-size:17px; } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <span class="pill">PV</span><b>PromptVault</b>
-      <a class="btn" href="/app">Open the app</a>
+      <span class="brand">
+        <svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#185fa5"/><rect x="22" y="22" width="56" height="60" rx="7" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#0d4073"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#185fa5"/></svg>
+        <span>Prompt<span class="accent">Vault</span></span>
+      </span>
+      <a class="btn primary" href="/app">Open the app</a>
     </header>
 
     <section class="hero">
-      <h1>Your AI prompts, in your own Google Drive.</h1>
+      <svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#185fa5"/><rect x="22" y="22" width="56" height="60" rx="7" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#0d4073"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#185fa5"/></svg>
+      <h1>Your AI prompts, in your<br>own <span class="accent">Google Drive</span>.</h1>
       <p>Save reusable prefaces, guardrails, personas and snippets once — reuse them across Claude, ChatGPT, Gemini, and any text field. Free, private, and backed by storage you already own.</p>
       <div class="cta">
-        <a class="btn primary" href="/app">Open the web app</a>
-        <a class="btn" href="#how">How it works</a>
+        <a class="btn primary" href="/app">Open the app</a>
+        <a class="btn muted" href="#">Browser extension — coming soon</a>
       </div>
     </section>
 
     <section class="grid">
-      <div class="card"><h3>Bring your own storage</h3><p>Prompts live in a <code>vault.json</code> in your Google Drive. No server, no account to create, nothing for us to host.</p></div>
-      <div class="card"><h3>Everywhere you type</h3><p>The companion browser extension injects any prompt into the page you're on. The web app manages your library.</p></div>
-      <div class="card"><h3>Organize &amp; reuse</h3><p>Categories, tags, search, and media attachments. Find the right prompt in a second.</p></div>
-      <div class="card"><h3>Private by design</h3><p>No telemetry, no analytics, least-privilege Drive access. Your prompts never touch our servers — because there aren't any.</p></div>
+      <div class="card"><span class="ico">🗄️</span><h3>Bring your own storage</h3><p>Prompts live in a <code>vault.json</code> in your Google Drive. No server, no account to create, nothing for us to host.</p></div>
+      <div class="card"><span class="ico">⌨️</span><h3>Everywhere you type</h3><p>The companion browser extension injects any prompt into the page you're on. The web app manages your library.</p></div>
+      <div class="card"><span class="ico">🔎</span><h3>Organize &amp; reuse</h3><p>Categories, tags, search, and media attachments. Find the right prompt in a second.</p></div>
+      <div class="card"><span class="ico">🔒</span><h3>Private by design</h3><p>No telemetry, no analytics, least-privilege Drive access. Your prompts never touch our servers — because there aren't any.</p></div>
     </section>
 
     <section id="how">
       <h2>How it works</h2>
-      <ol>
-        <li>Open the web app and <b>Sign in with Google</b>.</li>
+      <ol class="steps">
+        <li>Open the app and <b>Sign in with Google</b>.</li>
         <li>PromptVault creates a <b>PromptVault</b> folder in your Drive and stores your prompts there.</li>
         <li>Install the browser extension to inject prompts into any AI tool. The app and extension share the same library.</li>
       </ol>
     </section>
 
+    <div class="privacy">No backend · No telemetry · Your own Drive</div>
+
     <footer>
-      <div class="wrap">PromptVault · Free &amp; private · <a href="/app">Open the app</a> · <a href="/privacy">Privacy</a></div>
+      <div>PromptVault · Free &amp; private · <a href="/app">Open the app</a> · <a href="/privacy">Privacy</a></div>
     </footer>
   </div>
 </body>
