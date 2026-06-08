@@ -32,7 +32,7 @@ export async function copyImageToClipboard(blob) {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
       return true;
     }
-  } catch { /* not focused / blocked — fall through to execCommand */ }
+  } catch { /* no user activation (content script) or blocked — fall through to execCommand */ }
   return execCommandCopyImage(png);
 }
 
@@ -40,7 +40,9 @@ async function execCommandCopyImage(pngBlob) {
   const url = URL.createObjectURL(pngBlob);
   const host = document.createElement('div');
   host.contentEditable = 'true';
-  host.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;';
+  // Render the image off-screen at full size (NOT opacity:0 / 1px — Chrome needs
+  // it actually painted to put pixels on the clipboard).
+  host.style.cssText = 'position:fixed;left:-100000px;top:0;pointer-events:none;user-select:text;';
   const img = document.createElement('img');
   img.src = url;
   host.appendChild(img);
@@ -48,6 +50,7 @@ async function execCommandCopyImage(pngBlob) {
   let ok = false;
   try {
     await img.decode().catch(() => {});
+    try { window.focus(); } catch { /* best effort */ }
     const range = document.createRange();
     range.selectNode(img);
     const sel = window.getSelection();

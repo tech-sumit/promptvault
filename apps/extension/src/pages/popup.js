@@ -4,6 +4,7 @@ import { escapeHtml } from '../ui/escape.js';
 import { markSvg, toast, flashButton } from '../ui/widgets.js';
 import { renderMarkdown } from '../ui/markdown.js';
 import { hydrateImages } from '../ui/media.js';
+import { copyImageToClipboard } from '../ui/clipboard-image.js';
 import { CATEGORIES } from '@promptvault/core';
 
 const $ = (s) => document.querySelector(s);
@@ -68,6 +69,20 @@ function showView() {
 function inject(id, btn) {
   const p = vault.get(id);
   if (!p) return;
+  // Images: copy here in the popup — a focused extension page with a user
+  // gesture — where the clipboard write actually succeeds, then paste into the page.
+  if (p.drive && /^image\//.test(p.drive.mimeType || '')) {
+    flashButton(btn, 'Copying…', 800);
+    vault.blob(p.drive.id)
+      .then((blob) => copyImageToClipboard(blob))
+      .then((ok) => {
+        if (ok) { flashButton(btn, 'Copied ✓', 500); toast('Image copied — paste into the page (⌘/Ctrl+V)'); setTimeout(() => window.close(), 800); }
+        else if (p.url) { navigator.clipboard.writeText(p.url); toast('Link copied (image copy unavailable)'); }
+        else toast('Could not copy image', { error: true });
+      })
+      .catch(() => toast('Could not copy image', { error: true }));
+    return;
+  }
   flashButton(btn, 'Injecting…', 800);
   chrome.runtime.sendMessage({ type: 'PV_INJECT_ACTIVE', id: p.id }, (resp) => {
     if (resp && resp.ok) {
