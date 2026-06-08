@@ -35,7 +35,7 @@ HOW IT WORKS
 2. Connect your Google account (least-privilege access — PromptVault can only see the files it creates).
 3. Save prompts, then right-click or use the toolbar popup to inject them anywhere.
 
-The companion web app at https://prompt-vault-01.web.app manages the same library from any browser.
+The companion web app at https://tech-sumit.github.io/promptvault manages the same library from any browser.
 
 PromptVault requests only the drive.file and email scopes, and its use of Google user data follows the Google API Services User Data Policy, including the Limited Use requirements.
 ```
@@ -43,13 +43,13 @@ PromptVault requests only the drive.file and email scopes, and its use of Google
 ## Privacy policy URL (required)
 
 ```
-https://prompt-vault-01.web.app/privacy
+https://tech-sumit.github.io/promptvault/privacy
 ```
 
 ## Homepage / support URL
 
 ```
-https://prompt-vault-01.web.app
+https://tech-sumit.github.io/promptvault
 ```
 
 ---
@@ -68,6 +68,7 @@ PromptVault stores reusable text prompts in the user's own Google Drive and inse
 | `identity` | Lets the user sign in to their own Google account so prompts can be stored in their Google Drive. Uses `chrome.identity.launchWebAuthFlow`; no credentials are seen by the extension. |
 | `contextMenus` | Adds the right-click items "Inject prompt" and "Save selection to PromptVault". |
 | `clipboardWrite` | Copies a prompt to the clipboard as a fallback when no editable field is focused at injection time. |
+| `clipboardRead` | After copying a saved item to the clipboard, the extension calls `execCommand('paste')` to drop it directly into the focused field, so images/text appear without a manual ⌘/Ctrl+V. It only pastes what PromptVault just copied; it never reads or transmits the user's existing clipboard contents. |
 | `alarms` | Schedules a periodic background sync of the prompt library with the user's Google Drive. |
 | **Host permission `<all_urls>`** | The core feature inserts a user-selected prompt into the focused text field on whatever site the user is on. A content script must be able to run on all sites to do this. The content script only writes the chosen prompt's text into a field — it never reads or transmits page content. |
 | Host `https://www.googleapis.com/*` | Calls the Google Drive API to read/write the user's PromptVault folder and `vault.json`. |
