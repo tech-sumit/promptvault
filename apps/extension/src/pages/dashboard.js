@@ -5,6 +5,7 @@ import { escapeHtml } from '../ui/escape.js';
 import { markSvg, toast, flashButton } from '../ui/widgets.js';
 import { renderMarkdown } from '../ui/markdown.js';
 import { driveImageUrl, hydrateImages } from '../ui/media.js';
+import { copyImageToClipboard } from '../ui/clipboard-image.js';
 import { CATEGORIES } from '@promptvault/core';
 
 const $ = (s) => document.querySelector(s);
@@ -205,8 +206,9 @@ function openEditor(existing) {
 async function copyImage(p, btn) {
   try {
     const blob = await vault.blob(p.drive.id);
-    await navigator.clipboard.write([new ClipboardItem({ [blob.type || p.drive.mimeType]: blob })]);
-    flashButton(btn, 'Copied ✓'); toast('Image copied to clipboard');
+    if (await copyImageToClipboard(blob)) { flashButton(btn, 'Copied ✓'); toast('Image copied to clipboard'); return; }
+    if (p.url) { navigator.clipboard.writeText(p.url); toast('Copied link (image copy unavailable)'); }
+    else toast('Copy failed', { error: true });
   } catch {
     if (p.url) { navigator.clipboard.writeText(p.url); toast('Copied link (image copy unavailable)'); }
     else toast('Copy failed', { error: true });

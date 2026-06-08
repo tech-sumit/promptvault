@@ -1,3 +1,5 @@
+import { copyImageToClipboard } from './ui/clipboard-image.js';
+
 const TEXT_INPUT_TYPES = new Set(['text', 'search', 'url', 'email', 'tel', 'password', '']);
 
 let lastEditable = null;
@@ -73,6 +75,25 @@ function init() {
         toast('No text field focused — copied to clipboard');
         sendResponse({ ok: false, copied: true });
       }
+      return true;
+    }
+    if (msg && msg.type === 'PV_INJECT_MEDIA') {
+      (async () => {
+        let blob;
+        try { blob = await (await fetch(msg.dataUrl)).blob(); }
+        catch { toast('Could not load image'); sendResponse({ ok: false }); return; }
+        if (await copyImageToClipboard(blob)) {
+          toast('Image copied — press ⌘/Ctrl+V to paste');
+          sendResponse({ ok: true, copied: true });
+        } else if (msg.url) {
+          try { await navigator.clipboard.writeText(msg.url); } catch { /* ignore */ }
+          toast('Image link copied — paste to insert');
+          sendResponse({ ok: true, copied: true });
+        } else {
+          toast('Could not copy image — click into the page and try again');
+          sendResponse({ ok: false });
+        }
+      })();
       return true;
     }
     if (msg && msg.type === 'PV_TOAST') {

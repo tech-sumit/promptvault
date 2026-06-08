@@ -50,30 +50,8 @@ async function blobToDataUrl(blob) {
   return `data:${blob.type || 'application/octet-stream'};base64,${btoa(binary)}`;
 }
 
-let creatingOffscreen = null;
-async function ensureOffscreen() {
-  const has = await chrome.offscreen.hasDocument().catch(() => false);
-  if (has) return;
-  if (!creatingOffscreen) {
-    creatingOffscreen = chrome.offscreen.createDocument({
-      url: 'offscreen.html',
-      reasons: ['CLIPBOARD'],
-      justification: 'Copy a PromptVault image to the clipboard for pasting into a page.',
-    }).catch(() => {});
-  }
-  await creatingOffscreen;
-  creatingOffscreen = null;
-}
-
-async function copyImageViaOffscreen(dataUrl) {
-  try {
-    await ensureOffscreen();
-    const res = await chrome.runtime.sendMessage({ type: 'PV_COPY_IMAGE', dataUrl });
-    return !!(res && res.ok);
-  } catch { return false; }
-}
-
-// Route a prompt to a tab: image media → copy bytes to clipboard (offscreen); otherwise inject text (body or link).
+// Route a prompt to a tab: image media → send bytes to the content script to copy
+// to the clipboard; otherwise inject text (body or link).
 async function injectPromptToTab(tab, p) {
   if (!p || !tab || tab.id == null) return;
   const isImage = p.drive && /^image\//.test(p.drive.mimeType || '');
@@ -82,8 +60,7 @@ async function injectPromptToTab(tab, p) {
       const vault = await getVault();
       const blob = await vault.blob(p.drive.id);
       const dataUrl = await blobToDataUrl(blob);
-      const ok = await copyImageViaOffscreen(dataUrl);
-      notify(tab, ok ? 'Image copied — press ⌘/Ctrl+V to paste it' : "Couldn't copy the image");
+      chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT_MEDIA', dataUrl, url: p.url || '' }, () => void chrome.runtime.lastError);
       return;
     } catch (e) {
       // Drive download failed — fall through to text/link so the click still does something.

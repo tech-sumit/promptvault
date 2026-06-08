@@ -52,11 +52,11 @@ Flat file tree under `PromptVault/` (no `src/`). Scripts are loaded as plain glo
 | Message | Sender → Receiver | Payload | Response |
 |---|---|---|---|
 | `PV_INJECT` | background/content → content | `{text}` | `{ok}` / `{ok:false, copied?}` |
+| `PV_INJECT_MEDIA` | background → content | `{dataUrl, url}` | `{ok, copied?}` / `{ok:false}` |
 | `PV_INJECT_ACTIVE` | popup → background | `{id}` (or legacy `{text}`) | `{ok}` / `{ok:false, error?}` |
-| `PV_COPY_IMAGE` | background → offscreen | `{dataUrl}` | `{ok}` |
 | `PV_TOAST` | background → content | `{text}` | — |
 
-Image media items can't be injected as text. The background downloads the Drive blob, converts it to a data URL, and asks an **offscreen document** (`offscreen.html`/`offscreen.js`, `offscreen` permission) to copy it to the clipboard via `PV_COPY_IMAGE` — offscreen `execCommand('copy')` works regardless of tab focus, which a content-script clipboard write does not. The user then pastes the image into the target. A `PV_TOAST` tells them to paste.
+Image media items can't be injected as text. The background downloads the Drive blob, sends it to the content script as a data URL via `PV_INJECT_MEDIA`, and the content script copies it to the clipboard for the user to paste. Clipboard image copy must go through `ui/clipboard-image.js`, which **re-encodes to PNG via canvas first** — Chrome's clipboard `write()` only accepts `image/png`, so copying a JPEG/WebP blob directly throws. Link fallback if the copy fails.
 
 When changing any message name, update both sender and receiver — mismatches are a defined failure mode.
 
