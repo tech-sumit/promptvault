@@ -1,6 +1,15 @@
 # PromptVault
 
 <p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <a href="https://github.com/tech-sumit/promptvault/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/tech-sumit/promptvault?style=flat&color=8b5cf6"></a>
+  <img alt="Last commit" src="https://img.shields.io/github/last-commit/tech-sumit/promptvault?color=6366f1">
+  <a href="https://tech-sumit.github.io/promptvault"><img alt="Live demo" src="https://img.shields.io/badge/demo-live-34d399"></a>
+  <img alt="Manifest V3" src="https://img.shields.io/badge/Manifest-V3-6366f1">
+  <img alt="No backend" src="https://img.shields.io/badge/backend-none-555">
+</p>
+
+<p align="center">
   <img src="screenshots/hero.png" alt="PromptVault — your AI prompts, in your own Google Drive. A free-forever prompt manager: browser extension + web app, no backend." width="840">
 </p>
 
@@ -13,7 +22,11 @@ or the **web app**. **No backend:** prompts live in *your own* Google Drive
 
 ## Screenshots
 
-The dashboard (web app and extension share the same UI), with system-aware dark/light:
+System-aware **dark / light** — the same UI in the extension and the web app:
+
+<p align="center">
+  <img src="screenshots/demo.gif" alt="PromptVault dashboard transitioning between dark and light themes" width="820">
+</p>
 
 | Dark | Light |
 |------|-------|
