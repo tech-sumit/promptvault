@@ -1,5 +1,5 @@
 const KEY = 'settings';
-const DEFAULTS = { clientId: null, folderId: null, account: null };
+const DEFAULTS = { folderId: null, account: null };
 
 export async function getSettings() {
   const r = await chrome.storage.local.get(KEY);
