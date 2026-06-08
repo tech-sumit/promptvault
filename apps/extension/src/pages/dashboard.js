@@ -3,6 +3,9 @@ import { getSettings, patchSettings } from '../host/settings.js';
 import { seedIfEmpty } from '../host/seed.js';
 import { escapeHtml } from '../ui/escape.js';
 import { markSvg, toast, flashButton } from '../ui/widgets.js';
+import { renderMarkdown } from '../ui/markdown.js';
+import { driveImageUrl, hydrateImages } from '../ui/media.js';
+import { copyImageToClipboard } from '../ui/clipboard-image.js';
 import { CATEGORIES } from '@promptvault/core';
 
 const $ = (s) => document.querySelector(s);
@@ -30,8 +33,9 @@ async function renderDrive() {
   connected = s.account != null;
   $('#drive-dot').classList.toggle('on', connected);
   $('#drive-status').textContent = connected ? `Connected: ${s.account}` : 'Not connected';
-  $('#clientId').value = s.clientId || '';
-  $('#redirect').textContent = chrome.identity.getRedirectURL();
+  // Connect prompt only when disconnected; connected-only actions only when connected.
+  $('#connect-row').hidden = connected;
+  for (const id of ['sync-now', 'sync-drive', 'disconnect']) $(`#${id}`).hidden = !connected;
   setStatus(connected ? s.account : 'Not connected');
 }
 
@@ -69,12 +73,14 @@ function renderGrid() {
   if (!items.length) { $('#grid').innerHTML = '<p class="muted" style="grid-column:1/-1;text-align:center;padding:32px;">No items match your search.</p>'; return; }
   $('#grid').innerHTML = items.map((p) => {
     const isImage = p.drive && /^image\//.test(p.drive.mimeType || '');
+    const isFile = p.drive && !isImage;
     return `
       <div class="card">
         <span class="pill">${escapeHtml(p.category)}</span>
         <div class="title">${escapeHtml(p.title)}</div>
-        ${p.body ? `<div class="preview">${escapeHtml(p.body.slice(0, 200))}</div>` : ''}
-        ${isImage && p.drive.thumb ? `<img src="${escapeHtml(p.drive.thumb)}" alt="${escapeHtml(p.title)}" loading="lazy" />` : ''}
+        ${p.body ? `<div class="preview md">${renderMarkdown(p.body)}</div>` : ''}
+        ${isImage ? `<div class="thumbwrap"><img class="card-img" data-drive="${escapeHtml(p.drive.id)}" alt="${escapeHtml(p.title)}" /></div>` : ''}
+        ${isFile ? `<div class="filechip"><span class="ic">📄</span><span class="fn">${escapeHtml(p.title || 'File')}</span><span class="ty">${escapeHtml(p.drive.mimeType || 'file')}</span></div>` : ''}
         ${p.url ? `<a class="card-link" href="${escapeHtml(p.url)}" target="_blank" rel="noreferrer">Open link ↗</a>` : ''}
         ${p.tags.length ? `<div class="tags">${escapeHtml(p.tags.join(', '))}</div>` : ''}
         <div class="actions">
@@ -86,6 +92,7 @@ function renderGrid() {
         </div>
       </div>`;
   }).join('');
+  hydrateImages($('#grid'), vault);
 }
 
 function renderAll() { renderChips(); renderGrid(); }
@@ -102,14 +109,18 @@ function closeEditor() {
 function renderAttachment() {
   const box = $('#m-attach');
   if (!box) return;
-  const isImg = mPreviewUrl || (mDriveRef && /^image\//.test(mDriveRef.mimeType || '') && mDriveRef.thumb);
+  const isImg = !!mPreviewUrl || (mDriveRef && /^image\//.test(mDriveRef.mimeType || ''));
   if (mDriveRef) {
     const name = $('#m-title') ? $('#m-title').value : '';
-    box.innerHTML = `<div class="media-preview">`
-      + (isImg ? `<img src="${escapeHtml(mPreviewUrl || mDriveRef.thumb)}" alt="preview" />` : '<div class="fileicon">📄</div>')
-      + `<div class="meta"><div class="nm">${escapeHtml(name || 'Attached file')}</div><div class="muted">Stored in your Drive</div></div>`
+    const imgTag = mPreviewUrl
+      ? `<img src="${escapeHtml(mPreviewUrl)}" alt="preview" />`
+      : `<img data-drive="${escapeHtml(mDriveRef.id)}" alt="preview" />`;
+    box.innerHTML = `<div class="media-preview${isImg ? ' img' : ''}">`
+      + (isImg ? imgTag : '<div class="fileicon">📄</div>')
+      + `<div class="meta"><div class="nm">${escapeHtml(name || 'Attached file')}</div><div class="muted">${escapeHtml(mDriveRef.mimeType || 'Stored in your Drive')}</div></div>`
       + `<button class="sm" id="m-remove">Remove</button></div>`;
     $('#m-remove').addEventListener('click', () => { clearPreview(); mDriveRef = undefined; if ($('#m-url')) $('#m-url').value = ''; renderAttachment(); });
+    if (!mPreviewUrl && isImg) hydrateImages(box, vault);
   } else {
     box.innerHTML = `<div class="dropzone" id="m-drop">Drag &amp; drop a file here, or <span class="pick" id="m-pick">browse</span>`
       + `<div class="muted" style="margin-top:6px;">Uploads to your Google Drive — only a lightweight reference is stored.</div>`
@@ -197,8 +208,9 @@ function openEditor(existing) {
 async function copyImage(p, btn) {
   try {
     const blob = await vault.blob(p.drive.id);
-    await navigator.clipboard.write([new ClipboardItem({ [blob.type || p.drive.mimeType]: blob })]);
-    flashButton(btn, 'Copied ✓'); toast('Image copied to clipboard');
+    if (await copyImageToClipboard(blob)) { flashButton(btn, 'Copied ✓'); toast('Image copied to clipboard'); return; }
+    if (p.url) { navigator.clipboard.writeText(p.url); toast('Copied link (image copy unavailable)'); }
+    else toast('Copy failed', { error: true });
   } catch {
     if (p.url) { navigator.clipboard.writeText(p.url); toast('Copied link (image copy unavailable)'); }
     else toast('Copy failed', { error: true });
@@ -269,7 +281,7 @@ async function init() {
 
   $('#grid').addEventListener('click', async (e) => {
     if (e.target.id === 'empty-new') { openEditor(null); return; }
-    if (e.target.id === 'empty-connect') { $('#clientId').focus(); $('#clientId').scrollIntoView({ block: 'center' }); return; }
+    if (e.target.id === 'empty-connect') { $('#connect').click(); return; }
     if (e.target.id === 'empty-seed') { const n = await seedIfEmpty(vault); renderAll(); toast(`Added ${n} starter prompts`); return; }
     const t = e.target.closest('button[data-copy], button[data-copylink], button[data-copyimg], button[data-edit], button[data-del]');
     if (!t) return;
@@ -283,19 +295,16 @@ async function init() {
     else if (t.hasAttribute('data-del')) { if (confirm(`Delete "${p.title}"?`)) { await vault.remove(p.id); renderAll(); toast('Deleted'); } }
   });
 
-  $('#save-id').addEventListener('click', async () => { await patchSettings({ clientId: $('#clientId').value.trim() }); renderDrive(); toast('Client ID saved'); });
-  $('#copy-redirect').addEventListener('click', (e) => { navigator.clipboard.writeText(chrome.identity.getRedirectURL()); flashButton(e.target, 'Copied ✓'); });
   $('#connect').addEventListener('click', async () => {
     const btn = $('#connect'); btn.disabled = true; btn.textContent = 'Connecting…'; setStatus('Connecting…');
     try {
-      await patchSettings({ clientId: $('#clientId').value.trim() });
       const info = await vault.connect();
       await patchSettings({ account: info.email });
       await vault.sync(); await vault.ready();
       await renderDrive(); renderAll();
       toast(`Connected as ${info.email}`);
     } catch (e) { toast(`Connect failed: ${e.message}`, { error: true }); await renderDrive(); }
-    finally { btn.disabled = false; btn.textContent = 'Connect'; }
+    finally { btn.disabled = false; btn.textContent = 'Connect Google Drive'; }
   });
   $('#disconnect').addEventListener('click', async () => {
     await vault.disconnect();

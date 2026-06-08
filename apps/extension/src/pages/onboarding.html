@@ -97,35 +97,18 @@
     <span class="mark" id="brand"></span>
     <h1>Welcome to PromptVault</h1>
   </div>
-  <p class="lead">Your prompts live in <b>your own Google Drive</b> — no server, no telemetry. This one-time setup takes about 3 minutes.</p>
+  <p class="lead">Your prompts live in <b>your own Google Drive</b> — no server, no telemetry. Just sign in with Google to get started.</p>
 
   <div class="steps">
-    <div class="step active" id="step1"><span class="num">1</span> Create OAuth Client ID</div>
-    <div class="step" id="step2"><span class="num">2</span> Connect Drive</div>
+    <div class="step active" id="step2"><span class="num">1</span> Connect Drive</div>
     <div class="step" id="step3"><span class="num">✓</span> Done</div>
   </div>
 
   <div class="card">
-    <h3>Step 1 · Create a Google OAuth Client ID</h3>
-    <ol>
-      <li>Open <code>console.cloud.google.com</code> and create a project.</li>
-      <li>Enable the <b>Google Drive API</b>.</li>
-      <li>OAuth consent screen → External → add yourself as a <b>Test user</b>.</li>
-      <li>Credentials → Create OAuth client ID → <b>Web application</b>.</li>
-      <li>Add this <b>Authorized redirect URI</b>:
-        <div class="row"><span id="redirect" class="uri"></span><button id="copy-redirect">Copy</button></div>
-      </li>
-      <li>Copy the generated <b>Client ID</b> and paste it in Step 2.</li>
-    </ol>
-  </div>
-
-  <div class="card">
-    <h3>Step 2 · Connect</h3>
-    <label for="clientId">Google OAuth Client ID</label>
-    <input id="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" />
+    <h3>Connect your Google Drive</h3>
+    <p class="muted" style="margin:0 0 14px;">PromptVault asks for access only to the files it creates in a <code>PromptVault</code> folder — nothing else in your Drive. You can disconnect anytime from the dashboard.</p>
     <div class="row">
       <button id="connect" class="primary">Connect Google Drive</button>
-      <button id="save-id">Save for later</button>
     </div>
     <div id="status" class="alert"></div>
   </div>

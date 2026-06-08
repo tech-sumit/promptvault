@@ -1,5 +1,5 @@
 import { SCOPE } from '@promptvault/core';
-import { getSettings } from './settings.js';
+import { DEFAULT_CLIENT_ID } from './oauth-config.js';
 
 const TOKEN_KEY = 'gtoken';
 const AUTH_BASE = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -23,13 +23,10 @@ export class ChromeAuthProvider {
     if (cached && cached.exp > Date.now() + 60_000) return cached;
     if (!interactive) throw new NotConnectedError();
 
-    const { clientId } = await getSettings();
-    if (!clientId) throw new Error('Set your Google OAuth Client ID first.');
-
     const redirectUri = chrome.identity.getRedirectURL();
     const url =
       `${AUTH_BASE}?response_type=token` +
-      `&client_id=${encodeURIComponent(clientId)}` +
+      `&client_id=${encodeURIComponent(DEFAULT_CLIENT_ID)}` +
       `&redirect_uri=${encodeURIComponent(redirectUri)}` +
       `&scope=${encodeURIComponent(SCOPE)}` +
       `&prompt=consent`;
