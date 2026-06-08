@@ -36,7 +36,6 @@ async function renderDrive() {
   // Connect prompt only when disconnected; connected-only actions only when connected.
   $('#connect-row').hidden = connected;
   for (const id of ['sync-now', 'sync-drive', 'disconnect']) $(`#${id}`).hidden = !connected;
-  $('#redirect').textContent = chrome.identity.getRedirectURL();
   setStatus(connected ? s.account : 'Not connected');
 }
 
@@ -296,7 +295,6 @@ async function init() {
     else if (t.hasAttribute('data-del')) { if (confirm(`Delete "${p.title}"?`)) { await vault.remove(p.id); renderAll(); toast('Deleted'); } }
   });
 
-  $('#copy-redirect').addEventListener('click', (e) => { navigator.clipboard.writeText(chrome.identity.getRedirectURL()); flashButton(e.target, 'Copied ✓'); });
   $('#connect').addEventListener('click', async () => {
     const btn = $('#connect'); btn.disabled = true; btn.textContent = 'Connecting…'; setStatus('Connecting…');
     try {

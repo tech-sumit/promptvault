@@ -10,6 +10,7 @@
       --danger:#c0392b; --ok:#2e7d32;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin:0; font:15px -apple-system, system-ui, sans-serif; color:var(--ink);
       background:var(--bg);
@@ -212,13 +213,6 @@
         <span class="muted grow">Sign in with Google to sync your vault to your own Drive.</span>
         <button id="connect" class="primary">Connect Google Drive</button>
       </div>
-      <details style="margin-top:10px;">
-        <summary class="muted" style="cursor:pointer;">Troubleshooting — Authorized redirect URI</summary>
-        <div class="row" style="margin-top:8px;">
-          <code id="redirect" style="word-break:break-all;background:#eef1f6;padding:4px 8px;border-radius:6px;font-size:12.5px;"></code>
-          <button id="copy-redirect" class="sm">Copy</button>
-        </div>
-      </details>
     </div>
 
     <div class="panel">
