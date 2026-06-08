@@ -54,3 +54,7 @@ promo tiles are in `apps/extension/store-assets/`. Full guide:
 
 No servers, no telemetry. Data stays in the user's own Google Drive + browser. Least-privilege
 `drive.file` + `userinfo.email` scopes. Policy: https://tech-sumit.github.io/promptvault/privacy
+
+## License
+
+[MIT](LICENSE) © Sumit Agrawal
