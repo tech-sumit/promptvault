@@ -75,6 +75,26 @@ function init() {
       }
       return true;
     }
+    if (msg && msg.type === 'PV_INJECT_MEDIA') {
+      (async () => {
+        let blob;
+        try { blob = await (await fetch(msg.dataUrl)).blob(); }
+        catch { toast('Could not load image'); sendResponse({ ok: false }); return; }
+        const type = blob.type || msg.mimeType || 'image/png';
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ [type]: blob })]);
+          toast('Image copied — press ⌘/Ctrl+V to paste');
+          sendResponse({ ok: true, copied: true });
+        } catch {
+          // Image clipboard write can fail (unsupported type, no focus) — fall back to the link.
+          if (msg.url) {
+            try { await navigator.clipboard.writeText(msg.url); toast('Image link copied — paste to insert'); sendResponse({ ok: true, copied: true }); }
+            catch { toast('Could not copy image'); sendResponse({ ok: false }); }
+          } else { toast('Could not copy image'); sendResponse({ ok: false }); }
+        }
+      })();
+      return true;
+    }
     if (msg && msg.type === 'PV_TOAST') {
       toast(msg.text);
     }

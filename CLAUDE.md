@@ -52,8 +52,11 @@ Flat file tree under `PromptVault/` (no `src/`). Scripts are loaded as plain glo
 | Message | Sender → Receiver | Payload | Response |
 |---|---|---|---|
 | `PV_INJECT` | background/content → content | `{text}` | `{ok}` / `{ok:false, copied?}` |
-| `PV_INJECT_ACTIVE` | popup → background | `{text}` | `{ok}` / `{ok:false, error?}` |
+| `PV_INJECT_MEDIA` | background → content | `{dataUrl, mimeType, name, url}` | `{ok, copied?}` / `{ok:false}` |
+| `PV_INJECT_ACTIVE` | popup → background | `{id}` (or legacy `{text}`) | `{ok}` / `{ok:false, error?}` |
 | `PV_TOAST` | background → content | `{text}` | — |
+
+Image media items can't be injected as text, so the background downloads the Drive blob, sends it as a data URL via `PV_INJECT_MEDIA`, and the content script copies the image to the clipboard for the user to paste (link fallback if the image copy fails).
 
 When changing any message name, update both sender and receiver — mismatches are a defined failure mode.
 

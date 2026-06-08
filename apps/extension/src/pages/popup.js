@@ -62,7 +62,7 @@ function inject(id, btn) {
   const p = vault.get(id);
   if (!p) return;
   flashButton(btn, 'Injecting…', 800);
-  chrome.runtime.sendMessage({ type: 'PV_INJECT_ACTIVE', text: p.body }, (resp) => {
+  chrome.runtime.sendMessage({ type: 'PV_INJECT_ACTIVE', id: p.id }, (resp) => {
     if (resp && resp.ok) {
       flashButton(btn, 'Injected ✓', 500);
       setTimeout(() => window.close(), 350);
@@ -70,7 +70,7 @@ function inject(id, btn) {
       toast('No text field here — copied to clipboard');
       setTimeout(() => window.close(), 900);
     } else {
-      navigator.clipboard.writeText(p.body).then(
+      navigator.clipboard.writeText(p.body || p.url || '').then(
         () => { toast('No text field here — copied to clipboard'); setTimeout(() => window.close(), 900); },
         () => toast('Could not inject or copy', { error: true }),
       );

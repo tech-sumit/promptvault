@@ -41,6 +41,32 @@ function notify(tab, text) {
   if (tab && tab.id != null) chrome.tabs.sendMessage(tab.id, { type: 'PV_TOAST', text }, () => void chrome.runtime.lastError);
 }
 
+async function blobToDataUrl(blob) {
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  const CHUNK = 0x8000; // chunk to avoid arg-count limits on String.fromCharCode
+  for (let i = 0; i < buf.length; i += CHUNK) binary += String.fromCharCode.apply(null, buf.subarray(i, i + CHUNK));
+  return `data:${blob.type || 'application/octet-stream'};base64,${btoa(binary)}`;
+}
+
+// Route a prompt to a tab: image media → copy bytes to clipboard; otherwise inject text (body or link).
+async function injectPromptToTab(tab, p) {
+  if (!p || !tab || tab.id == null) return;
+  const isImage = p.drive && /^image\//.test(p.drive.mimeType || '');
+  if (isImage) {
+    try {
+      const vault = await getVault();
+      const blob = await vault.blob(p.drive.id);
+      const dataUrl = await blobToDataUrl(blob);
+      chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT_MEDIA', dataUrl, mimeType: p.drive.mimeType, name: p.title, url: p.url || '' }, () => void chrome.runtime.lastError);
+      return;
+    } catch (e) {
+      // Drive download failed — fall through to text/link so the click still does something.
+    }
+  }
+  chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT', text: p.body || p.url || '' }, () => void chrome.runtime.lastError);
+}
+
 async function onMenuClick(info, tab) {
   const id = info.menuItemId;
   if (id === 'pv-save' && info.selectionText) {
@@ -58,19 +84,30 @@ async function onMenuClick(info, tab) {
     const vault = await getVault();
     await vault.ready();
     const p = vault.get(promptId);
-    if (p && tab && tab.id != null) chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT', text: p.body });
+    await injectPromptToTab(tab, p);
   }
 }
 
 function onMessage(msg, _sender, sendResponse) {
   if (msg && msg.type === 'PV_INJECT_ACTIVE') {
-    chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
+    (async () => {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!tab || tab.id == null) { sendResponse({ ok: false, error: 'no active tab' }); return; }
+      if (msg.id) {
+        const vault = await getVault();
+        await vault.ready();
+        const p = vault.get(msg.id);
+        if (!p) { sendResponse({ ok: false, error: 'prompt not found' }); return; }
+        await injectPromptToTab(tab, p);
+        sendResponse({ ok: true });
+        return;
+      }
+      // back-compat: plain text injection
       chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT', text: msg.text }, (resp) => {
         if (chrome.runtime.lastError) sendResponse({ ok: false, error: chrome.runtime.lastError.message });
         else sendResponse(resp || { ok: true });
       });
-    });
+    })();
     return true;
   }
   if (msg && msg.type === 'PV_SYNC_NOW') {
