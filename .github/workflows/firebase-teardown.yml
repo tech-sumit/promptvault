@@ -1,0 +1,23 @@
+name: Disable Firebase Hosting
+
+# One-off manual teardown: stops serving the old Firebase site
+# (prompt-vault-01.web.app) now that the web app lives on GitHub Pages.
+# Run via the Actions tab → "Run workflow". Reversible by re-deploying.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  disable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disable Firebase Hosting
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: /tmp/sa.json
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > /tmp/sa.json
+          npx --yes firebase-tools@latest hosting:disable --project prompt-vault-01 --force
+          rm -f /tmp/sa.json
