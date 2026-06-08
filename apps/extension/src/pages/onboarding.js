@@ -2,6 +2,7 @@ import { getVault } from '../host/vault-factory.js';
 import { getSettings, patchSettings } from '../host/settings.js';
 import { seedIfEmpty } from '../host/seed.js';
 import { markSvg } from '../ui/widgets.js';
+import { applyTheme } from '../ui/theme.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -57,6 +58,7 @@ async function connect() {
 }
 
 async function init() {
+  await applyTheme();
   $('#brand').innerHTML = markSvg(40);
   await refresh();
 

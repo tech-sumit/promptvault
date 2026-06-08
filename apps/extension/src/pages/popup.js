@@ -5,6 +5,7 @@ import { markSvg, toast, flashButton } from '../ui/widgets.js';
 import { renderMarkdown } from '../ui/markdown.js';
 import { hydrateImages } from '../ui/media.js';
 import { copyImageToClipboard } from '../ui/clipboard-image.js';
+import { applyTheme, cycleTheme, getTheme, themeIcon } from '../ui/theme.js';
 import { CATEGORIES } from '@promptvault/core';
 
 const $ = (s) => document.querySelector(s);
@@ -119,6 +120,10 @@ async function saveAdd() {
 }
 
 async function init() {
+  await applyTheme();
+  const tt = $('#theme-toggle');
+  getTheme().then((t) => { tt.textContent = themeIcon(t); });
+  tt.addEventListener('click', async () => { tt.textContent = themeIcon(await cycleTheme()); });
   $('#brand').innerHTML = markSvg(22);
   $('#gate-mark').innerHTML = markSvg(48);
   fillCategories();

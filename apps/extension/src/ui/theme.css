@@ -1,0 +1,149 @@
+/* PromptVault design system — modern dev-tool (Linear/Vercel/Raycast).
+   Single source of truth for both the extension (inlined into each page at
+   build time) and the web app (imported globally). System-aware light/dark via
+   prefers-color-scheme, with a manual [data-theme] override. */
+
+/* ---- tokens: light (default) ---- */
+:root {
+  --bg: #fbfbfd;
+  --bg-soft: #f3f4f8;
+  --panel: #ffffff;
+  --panel-2: #f6f7fb;
+  --elev: #ffffff;
+  --border: rgba(15, 23, 42, .09);
+  --border-strong: rgba(15, 23, 42, .16);
+  --ink: #16181f;
+  --muted: #5b6473;
+  --faint: #8a92a3;
+  --accent: #4f46e5;
+  --accent-2: #7c3aed;
+  --accent-ink: #ffffff;
+  --accent-bg: rgba(79, 70, 229, .08);
+  --accent-line: rgba(79, 70, 229, .35);
+  --glow: 0 1px 0 0 rgba(255,255,255,.4) inset, 0 6px 18px rgba(79, 70, 229, .22);
+  --ok: #0f9d63; --ok-bg: rgba(16,185,129,.12);
+  --danger: #d93b3b; --danger-bg: rgba(239,68,68,.10);
+  --warn: #b7791f;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.06);
+  --shadow: 0 8px 24px rgba(15,23,42,.10);
+  --shadow-lg: 0 20px 50px rgba(15,23,42,.18);
+  --ring: 0 0 0 3px var(--accent-bg), 0 0 0 1px var(--accent-line);
+
+  --r-xs: 6px; --r-sm: 8px; --r: 10px; --r-lg: 14px; --r-pill: 999px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
+  --grad: linear-gradient(135deg, var(--accent), var(--accent-2));
+  /* legacy aliases (older surfaces referenced these names) */
+  --line: var(--border); --accent-dark: var(--accent-2);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --fast: 130ms; --med: 200ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---- tokens: dark ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08090d;
+    --bg-soft: #0d0f15;
+    --panel: #121521;
+    --panel-2: #171a28;
+    --elev: #1a1e2d;
+    --border: rgba(255, 255, 255, .08);
+    --border-strong: rgba(255, 255, 255, .16);
+    --ink: #e7e9f0;
+    --muted: #9aa1b4;
+    --faint: #6b7080;
+    --accent: #818cf8;
+    --accent-2: #a78bfa;
+    --accent-ink: #0b0c12;
+    --accent-bg: rgba(129, 140, 248, .14);
+    --accent-line: rgba(129, 140, 248, .45);
+    --glow: 0 0 0 1px rgba(129,140,248,.25), 0 8px 30px rgba(99, 102, 241, .35);
+    --ok: #34d399; --ok-bg: rgba(52,211,153,.14);
+    --danger: #f87171; --danger-bg: rgba(248,113,113,.14);
+    --warn: #fbbf24;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.5);
+    --shadow: 0 10px 30px rgba(0,0,0,.5);
+    --shadow-lg: 0 24px 60px rgba(0,0,0,.65);
+    --ring: 0 0 0 3px var(--accent-bg), 0 0 0 1px var(--accent-line);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #08090d; --bg-soft: #0d0f15; --panel: #121521; --panel-2: #171a28; --elev: #1a1e2d;
+  --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16);
+  --ink: #e7e9f0; --muted: #9aa1b4; --faint: #6b7080;
+  --accent: #818cf8; --accent-2: #a78bfa; --accent-ink: #0b0c12;
+  --accent-bg: rgba(129,140,248,.14); --accent-line: rgba(129,140,248,.45);
+  --glow: 0 0 0 1px rgba(129,140,248,.25), 0 8px 30px rgba(99,102,241,.35);
+  --ok: #34d399; --ok-bg: rgba(52,211,153,.14); --danger: #f87171; --danger-bg: rgba(248,113,113,.14); --warn: #fbbf24;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.5); --shadow: 0 10px 30px rgba(0,0,0,.5); --shadow-lg: 0 24px 60px rgba(0,0,0,.65);
+}
+
+/* ---- base ---- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { font-family: var(--font); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-bg); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--faint); background-clip: padding-box; }
+
+/* ---- buttons ---- */
+button, .btn {
+  font: 500 13px/1 var(--font); cursor: pointer; color: var(--ink);
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-sm);
+  padding: 8px 13px; display: inline-flex; align-items: center; gap: 6px;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease),
+              box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+button:hover, .btn:hover { border-color: var(--border-strong); background: var(--elev); }
+button:active, .btn:active { transform: translateY(1px); }
+button:focus-visible, .btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+  outline: none; box-shadow: var(--ring);
+}
+button.primary, .btn.primary {
+  background: var(--grad); color: var(--accent-ink); border-color: transparent; box-shadow: var(--glow); font-weight: 600;
+}
+button.primary:hover, .btn.primary:hover { filter: brightness(1.07); border-color: transparent; background: var(--grad); }
+button.danger, .btn.danger { color: var(--danger); }
+button.danger:hover, .btn.danger:hover { background: var(--danger-bg); border-color: var(--danger); }
+button.ghost, .btn.ghost { background: transparent; border-color: transparent; }
+button.ghost:hover, .btn.ghost:hover { background: var(--accent-bg); border-color: transparent; }
+button.sm, .btn.sm, .sm { padding: 5px 9px; font-size: 12px; border-radius: var(--r-xs); }
+button.link, .link { background: none; border: none; padding: 0; color: var(--accent); font: inherit; cursor: pointer; }
+button.link:hover { text-decoration: underline; background: none; }
+button:disabled, .btn:disabled { opacity: .55; cursor: default; box-shadow: none; transform: none; }
+
+/* ---- fields ---- */
+input, textarea, select {
+  font: 14px/1.5 var(--font); color: var(--ink); background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: var(--r-sm); padding: 9px 12px; width: 100%;
+  transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+input::placeholder, textarea::placeholder { color: var(--faint); }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent-line); box-shadow: var(--ring); background: var(--panel); }
+textarea { resize: vertical; min-height: 92px; }
+
+/* ---- surfaces ---- */
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow-sm); }
+
+/* ---- chips / pills / tags ---- */
+.pill, .chip {
+  display: inline-flex; align-items: center; gap: 5px; font: 600 11px/1 var(--mono);
+  letter-spacing: .02em; text-transform: lowercase; color: var(--accent); background: var(--accent-bg);
+  border: 1px solid var(--accent-line); border-radius: var(--r-pill); padding: 4px 9px;
+}
+.chip { cursor: pointer; color: var(--muted); background: var(--panel-2); border-color: var(--border); transition: all var(--fast) var(--ease); text-transform: none; font-family: var(--font); }
+.chip:hover { border-color: var(--border-strong); color: var(--ink); }
+.chip.active { color: var(--accent-ink); background: var(--grad); border-color: transparent; box-shadow: var(--glow); }
+
+.muted { color: var(--muted); }
+kbd { font: 600 11px/1 var(--mono); background: var(--panel-2); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 2px 5px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, button, .btn, .card, .chip { transition: none !important; animation-duration: .001ms !important; }
+}

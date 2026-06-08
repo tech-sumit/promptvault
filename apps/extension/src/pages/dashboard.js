@@ -3,6 +3,7 @@ import { getSettings, patchSettings } from '../host/settings.js';
 import { seedIfEmpty } from '../host/seed.js';
 import { escapeHtml } from '../ui/escape.js';
 import { markSvg, toast, flashButton } from '../ui/widgets.js';
+import { applyTheme, cycleTheme, getTheme, themeIcon } from '../ui/theme.js';
 import { renderMarkdown } from '../ui/markdown.js';
 import { driveImageUrl, hydrateImages } from '../ui/media.js';
 import { copyImageToClipboard } from '../ui/clipboard-image.js';
@@ -262,6 +263,10 @@ let dragDepth = 0;
 function hasFiles(e) { return e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'); }
 
 async function init() {
+  await applyTheme();
+  const tt = $('#theme-toggle');
+  getTheme().then((t) => { tt.textContent = themeIcon(t); });
+  tt.addEventListener('click', async () => { tt.textContent = themeIcon(await cycleTheme()); });
   $('#brand').innerHTML = markSvg(26);
   vault = await getVault();
   await vault.ready();

@@ -1,5 +1,5 @@
 import * as esbuild from 'esbuild';
-import { cpSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 const watch = process.argv.includes('--watch');
@@ -24,7 +24,12 @@ const opts = {
 function copyStatic() {
   if (!existsSync('icons/icon16.png')) execSync('node scripts/gen-icons.mjs', { stdio: 'inherit' });
   cpSync('manifest.json', 'dist/manifest.json');
-  for (const f of ['popup.html', 'dashboard.html', 'onboarding.html']) cpSync(`src/pages/${f}`, `dist/${f}`);
+  // Inline the shared design system into each page (keeps dist pages self-contained / PRD-compliant).
+  const theme = readFileSync('src/ui/theme.css', 'utf8');
+  for (const f of ['popup.html', 'dashboard.html', 'onboarding.html']) {
+    const html = readFileSync(`src/pages/${f}`, 'utf8').replace('<!--PV_THEME-->', `<style>\n${theme}\n</style>`);
+    writeFileSync(`dist/${f}`, html);
+  }
   for (const s of [16, 48, 128]) cpSync(`icons/icon${s}.png`, `dist/icon${s}.png`);
 }
 

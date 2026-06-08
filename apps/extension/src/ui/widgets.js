@@ -8,12 +8,14 @@
  */
 export function markSvg(size = 48) {
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" focusable="false">`
-    + '<rect width="100" height="100" rx="22" fill="#185fa5"/>'
-    + '<rect x="22" y="22" width="56" height="60" rx="7" fill="#f8fafc"/>'
-    + '<rect x="39" y="15" width="22" height="11" rx="4" fill="#0d4073"/>'
-    + '<rect x="33" y="37" width="34" height="6" rx="3" fill="#185fa5"/>'
-    + '<rect x="33" y="49" width="34" height="6" rx="3" fill="#185fa5"/>'
-    + '<rect x="33" y="61" width="20" height="6" rx="3" fill="#185fa5"/>'
+    + '<defs><linearGradient id="pvg" x1="0" y1="0" x2="1" y2="1">'
+    + '<stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>'
+    + '<rect width="100" height="100" rx="24" fill="url(#pvg)"/>'
+    + '<rect x="22" y="22" width="56" height="60" rx="8" fill="#f8fafc"/>'
+    + '<rect x="39" y="15" width="22" height="11" rx="4" fill="#4f46e5"/>'
+    + '<rect x="33" y="37" width="34" height="6" rx="3" fill="#8b5cf6"/>'
+    + '<rect x="33" y="49" width="34" height="6" rx="3" fill="#a78bfa"/>'
+    + '<rect x="33" y="61" width="20" height="6" rx="3" fill="#c4b5fd"/>'
     + '</svg>';
 }
 
