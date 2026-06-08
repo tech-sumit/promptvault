@@ -9,3 +9,4 @@ export {
   emptyDoc,
 } from './model.js';
 export { DriveClient, ConflictError, SCOPE } from './drive.js';
+export { renderMarkdown } from './markdown.js';

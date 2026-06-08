@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { renderMarkdown } from '../src/ui/markdown.js';
+import { renderMarkdown } from '../src/markdown.js';
 
 describe('renderMarkdown', () => {
   test('escapes HTML before formatting (no XSS)', () => {

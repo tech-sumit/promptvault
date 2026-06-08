@@ -11,3 +11,7 @@ dist/
 client_secret*.json
 *service-account*.json
 *serviceaccount*.json
+
+# CRX signing key — NEVER commit private keys
+*.pem
+crx-key.pem
