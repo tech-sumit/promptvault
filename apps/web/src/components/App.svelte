@@ -3,6 +3,15 @@
   import { CATEGORIES, renderMarkdown } from '@promptvault/core';
   import { fade, scale, fly } from 'svelte/transition';
   import { flip } from 'svelte/animate';
+  import { cycleTheme, themeIcon } from '../lib/theme.js';
+
+  let themeIco = themeIcon();
+  const toggleTheme = () => { themeIco = themeIcon(cycleTheme()); };
+  const mark = (s) => `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true">`
+    + '<defs><linearGradient id="pvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>'
+    + '<rect width="100" height="100" rx="24" fill="url(#pvg)"/><rect x="22" y="22" width="56" height="60" rx="8" fill="#f8fafc"/>'
+    + '<rect x="39" y="15" width="22" height="11" rx="4" fill="#4f46e5"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#8b5cf6"/>'
+    + '<rect x="33" y="49" width="34" height="6" rx="3" fill="#a78bfa"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#c4b5fd"/></svg>';
 
   export let controller;
   $: state = $controller;
@@ -178,74 +187,33 @@
 <svelte:window on:dragenter={onDragEnter} on:dragleave={onDragLeave} on:dragover={onDragOver} on:drop={onDrop} />
 
 <style>
-  :global(:root) {
-    --accent: #185fa5; --accent-dark: #0d4073; --accent-bg: #e6f1fb;
-    --ink: #1f2330; --muted: #5b6470; --line: #e7e9ee; --bg: #f7f9fc;
-    --danger: #c0392b; --ok: #2e7d32;
-  }
-  :global(body) { margin: 0; font: 15px -apple-system, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
-
+  /* tokens + base button/input/pill/chip come from the shared theme.css */
   header {
     display: flex; align-items: center; gap: 10px; padding: 12px 20px;
-    background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+    background: color-mix(in srgb, var(--panel) 80%, transparent); backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 9px; }
-  .brand b { font-size: 17px; letter-spacing: -0.01em; }
-  .brand b .accent { color: var(--accent); }
+  .brand b { font-size: 17px; letter-spacing: -0.01em; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .grow { flex: 1 1 auto; }
   .sync-ind { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-  .dot.busy { background: var(--accent); animation: pulse 1.2s ease infinite; }
-
-  .pill {
-    display: inline-block; background: var(--accent-bg); color: var(--accent);
-    border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 600; text-transform: capitalize;
-  }
-
-  button {
-    font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff;
-    color: var(--ink); border-radius: 8px; padding: 7px 12px; transition: background 140ms ease, border-color 140ms ease, transform 90ms ease, box-shadow 140ms ease;
-  }
-  button:hover { background: #f1f4f9; }
-  button:active { transform: translateY(1px); }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-  button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
-  button.ghost:hover { background: #eef1f6; color: var(--ink); }
-  button.danger:hover { background: #fdecea; border-color: #f0c4be; color: var(--danger); }
-  button.link { border: none; background: none; color: var(--accent); padding: 0; font-weight: 600; }
-  button.link:hover { background: none; text-decoration: underline; }
-  button:disabled { opacity: .55; cursor: default; }
-  :global(button:focus-visible), :global(a:focus-visible), :global(input:focus-visible),
-  :global(textarea:focus-visible), :global(select:focus-visible), .chip:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px;
-  }
-
-  input, textarea, select {
-    font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink);
-    transition: border-color 140ms ease, box-shadow 140ms ease;
-  }
-  input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); outline: none; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-bg); }
+  .dot.busy { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); animation: pulse 1.2s ease infinite; }
+  #theme-toggle { font-size: 15px; line-height: 1; padding: 6px 9px; }
 
   main { max-width: 1040px; margin: 0 auto; padding: 18px 20px 64px; }
-  .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
-  .chip {
-    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px;
-    padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; transition: background 140ms ease, border-color 140ms ease;
-  }
-  .chip:hover { background: #f1f4f9; }
-  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .chip .num { opacity: .7; font-variant-numeric: tabular-nums; }
+  .chip .num { opacity: .7; font-variant-numeric: tabular-nums; margin-left: 2px; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
   .card {
-    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px;
-    display: flex; flex-direction: column; gap: 8px; transition: box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease;
+    padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    transition: box-shadow var(--med) var(--ease), transform var(--med) var(--ease), border-color var(--med) var(--ease);
   }
-  .card:hover { box-shadow: 0 8px 24px rgba(31,35,48,.10); transform: translateY(-3px); border-color: #d8dde6; }
+  .card:hover { box-shadow: var(--shadow); transform: translateY(-3px); border-color: var(--accent-line); }
   .card-head { display: flex; align-items: center; gap: 8px; }
   .title { font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .preview { color: var(--muted); font-size: 13px; line-height: 1.5; max-height: 4.5em; overflow: hidden; white-space: pre-wrap; }
@@ -256,12 +224,12 @@
   .preview.md ul, .preview.md ol { margin: 4px 0 8px; padding-left: 18px; }
   .preview.md li { margin: 2px 0; }
   .preview.md a { color: var(--accent); }
-  .preview.md code { background: #eef1f6; padding: 1px 5px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
-  .preview.md pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 8px; overflow: auto; margin: 6px 0; }
+  .preview.md code { background: var(--panel-2); padding: 1px 5px; border-radius: 5px; font-family: var(--mono); font-size: 12px; }
+  .preview.md pre { background: #0b0c12; color: #d7dae6; padding: 10px 12px; border-radius: var(--r-sm); overflow: auto; margin: 6px 0; border: 1px solid var(--border); }
   .preview.md pre code { background: none; padding: 0; color: inherit; }
-  .preview.md blockquote { margin: 6px 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--line); color: var(--muted); }
-  .card img { max-width: 100%; border-radius: 8px; display: block; }
-  .card img.thumb { max-height: 260px; object-fit: contain; background: #f1f3f7; min-height: 60px; }
+  .preview.md blockquote { margin: 6px 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--border-strong); color: var(--muted); }
+  .card img { max-width: 100%; border-radius: var(--r-sm); display: block; }
+  .card img.thumb { max-height: 260px; object-fit: contain; background: var(--panel-2); min-height: 60px; }
   .card a.link { font-size: 13px; color: var(--accent); word-break: break-all; }
   .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
   .actions button { padding: 5px 10px; font-size: 13px; }
@@ -273,7 +241,7 @@
   .center p { color: var(--muted); margin: 0 auto 18px; max-width: 360px; line-height: 1.55; }
   .reassure { font-size: 12px; color: var(--muted); margin-top: 16px; }
 
-  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); margin: 22vh auto 0; animation: spin .8s linear infinite; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--accent); margin: 22vh auto 0; animation: spin .8s linear infinite; }
   .spinner-label { text-align: center; color: var(--muted); margin-top: 14px; }
 
   .empty { text-align: center; padding: 48px 20px; }
@@ -281,12 +249,12 @@
   .empty p { color: var(--muted); max-width: 380px; margin: 0 auto 20px; line-height: 1.55; }
   .empty .row { justify-content: center; }
 
-  .modal-bg { position: fixed; inset: 0; background: rgba(20,25,35,.45); display: flex; align-items: center; justify-content: center; z-index: 40; padding: 16px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(5,6,10,.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; z-index: 40; padding: 16px; }
   .modal {
-    background: #fff; border-radius: 14px; padding: 20px; width: min(560px, 100%); max-height: 90vh;
-    overflow: auto; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 24px 60px rgba(0,0,0,.32);
+    background: var(--elev); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; width: min(560px, 100%); max-height: 90vh;
+    overflow: auto; display: flex; flex-direction: column; gap: 11px; box-shadow: var(--shadow-lg);
   }
-  .modal h3 { margin: 0; font-size: 18px; }
+  .modal h3 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
   .modal input, .modal textarea, .modal select { width: 100%; }
   .modal textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
   .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
@@ -295,31 +263,31 @@
 
   /* drop zone in editor */
   .dropzone {
-    border: 1.5px dashed #c6ceda; border-radius: 10px; padding: 16px; text-align: center;
-    background: var(--bg); color: var(--muted); font-size: 13px; transition: border-color 140ms ease, background 140ms ease;
+    border: 1.5px dashed var(--border-strong); border-radius: var(--r); padding: 16px; text-align: center;
+    background: var(--panel-2); color: var(--muted); font-size: 13px; transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
   }
-  .dropzone:hover { border-color: var(--accent); }
-  .dropzone .state { margin-top: 8px; color: var(--accent-dark); font-size: 12px; }
-  .media-preview { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
-  .media-preview img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; }
+  .dropzone:hover { border-color: var(--accent); background: var(--accent-bg); }
+  .dropzone .state { margin-top: 8px; color: var(--accent); font-size: 12px; }
+  .media-preview { display: flex; gap: 12px; align-items: center; border: 1px solid var(--border); border-radius: var(--r); padding: 10px; }
+  .media-preview img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r-sm); flex: none; background: var(--panel-2); }
   .media-preview .fileicon { width: 56px; height: 56px; border-radius: 8px; background: var(--accent-bg); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 24px; flex: none; }
   .media-preview .meta { flex: 1; min-width: 0; text-align: left; }
   .media-preview .meta .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* full-screen drop overlay */
   .drop-overlay {
-    position: fixed; inset: 0; z-index: 80; background: rgba(24,95,165,.12); backdrop-filter: blur(2px);
+    position: fixed; inset: 0; z-index: 80; background: var(--accent-bg); backdrop-filter: blur(3px);
     display: flex; align-items: center; justify-content: center; pointer-events: none;
   }
   .drop-overlay .box {
-    background: #fff; border: 2px dashed var(--accent); border-radius: 16px; padding: 28px 40px;
-    font-size: 17px; font-weight: 600; color: var(--accent-dark); box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    background: var(--elev); border: 2px dashed var(--accent); border-radius: var(--r-lg); padding: 28px 40px;
+    font-size: 17px; font-weight: 600; color: var(--accent); box-shadow: var(--shadow-lg);
     display: flex; align-items: center; gap: 12px;
   }
 
   .toasts { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; flex-direction: column-reverse; gap: 8px; z-index: 60; pointer-events: none; }
-  .toast { background: #2a2f3a; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 13.5px; box-shadow: 0 8px 24px rgba(0,0,0,.25); max-width: 90vw; text-align: center; }
-  .toast.error { background: var(--danger); }
+  .toast { background: var(--elev); color: var(--ink); border: 1px solid var(--border); padding: 9px 16px; border-radius: var(--r-pill); font-size: 13.5px; box-shadow: var(--shadow-lg); max-width: 90vw; text-align: center; }
+  .toast.error { border-color: var(--danger); color: var(--danger); }
 
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
@@ -337,8 +305,8 @@
 
 <header>
   <span class="brand">
-    <svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#185fa5"/><rect x="22" y="22" width="56" height="60" rx="7" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#0d4073"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#185fa5"/></svg>
-    <b>Prompt<span class="accent">Vault</span></b>
+    {@html mark(26)}
+    <b>PromptVault</b>
   </span>
   <span class="grow"></span>
   {#if state.connected}
@@ -350,6 +318,7 @@
     <button on:click={() => controller.syncNow()} disabled={state.syncing} aria-label="Sync now">Sync now</button>
     <button class="ghost" on:click={() => controller.signOut()}>Sign out</button>
   {/if}
+  <button id="theme-toggle" class="ghost" on:click={toggleTheme} title="Theme" aria-label="Toggle theme">{themeIco}</button>
 </header>
 
 {#if state.loading}
@@ -357,13 +326,13 @@
   <p class="spinner-label">Loading your vault…</p>
 {:else if !state.configured}
   <div class="center">
-    <svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#185fa5"/><rect x="22" y="22" width="56" height="60" rx="7" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#0d4073"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#185fa5"/></svg>
+    {@html mark(64)}
     <h2>Configuration needed</h2>
     <p>This deployment has no OAuth Client ID set. Add your public Web Client ID to <code>src/config.js</code> and rebuild. See DEPLOY.md.</p>
   </div>
 {:else if !state.connected}
   <div class="center">
-    <svg viewBox="0 0 100 100" width="64" height="64" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#185fa5"/><rect x="22" y="22" width="56" height="60" rx="7" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#0d4073"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#185fa5"/></svg>
+    {@html mark(64)}
     <h2>Sign in to PromptVault</h2>
     <p>Your items live in your own Google Drive. There's no backend and nothing is stored on our servers.</p>
     <button class="primary" on:click={() => controller.signIn()} disabled={state.loading}>Sign in with Google</button>
@@ -390,7 +359,7 @@
 
     {#if !state.prompts.length}
       <div class="empty">
-        <svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#185fa5"/><rect x="22" y="22" width="56" height="60" rx="7" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#0d4073"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#185fa5"/></svg>
+        {@html mark(72)}
         <h2>Your vault is empty</h2>
         <p>Add reusable prompts, personas and snippets — or drag &amp; drop a file anywhere to save media.</p>
         <div class="row">

@@ -13,76 +13,77 @@
   <meta property="og:image" content="https://prompt-vault-01.web.app/apple-touch-icon.png" />
   <style>
     :root {
-      --accent:#185fa5; --accent-dark:#0d4073; --accent-bg:#e6f1fb;
-      --ink:#1f2330; --muted:#5b6470; --line:#e7e9ee; --bg:#f7f9fc;
+      --bg:#fbfbfd; --panel:#fff; --panel-2:#f6f7fb; --border:rgba(15,23,42,.09);
+      --ink:#16181f; --muted:#5b6473; --accent:#4f46e5; --accent-2:#7c3aed; --accent-bg:rgba(79,70,229,.08);
+      --accent-line:rgba(79,70,229,.32); --glow:0 8px 30px rgba(79,70,229,.28);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#08090d; --panel:#121521; --panel-2:#171a28; --border:rgba(255,255,255,.08);
+        --ink:#e7e9f0; --muted:#9aa1b4; --accent:#818cf8; --accent-2:#a78bfa; --accent-bg:rgba(129,140,248,.14);
+        --accent-line:rgba(129,140,248,.4); --glow:0 8px 36px rgba(99,102,241,.45);
+      }
     }
     * { box-sizing: border-box; }
-    body { margin:0; font:16px/1.6 -apple-system, system-ui, sans-serif; color:var(--ink); background:#fff; }
+    body { margin:0; font:16px/1.6 -apple-system, system-ui, sans-serif; color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; position:relative; }
+    body::before { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+      background: radial-gradient(50% 40% at 50% -6%, var(--accent-bg), transparent 70%); }
     a { color:var(--accent); }
-    .wrap { max-width:980px; margin:0 auto; padding:0 20px; }
+    .wrap { max-width:1000px; margin:0 auto; padding:0 20px; }
+    .grad { background:linear-gradient(135deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 
-    header { display:flex; align-items:center; gap:10px; padding:16px 0; flex-wrap:wrap; }
-    .brand { display:flex; align-items:center; gap:9px; font-size:20px; font-weight:700; flex:1; letter-spacing:-0.01em; }
-    .brand .accent { color:var(--accent); }
+    header { display:flex; align-items:center; gap:10px; padding:18px 0; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:9px; font-size:20px; font-weight:700; flex:1; letter-spacing:-0.02em; }
 
-    .btn {
-      display:inline-block; border:1px solid var(--line); border-radius:8px; padding:10px 18px;
-      text-decoration:none; color:var(--ink); background:#fff; font-weight:500;
-      transition:background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
-    }
-    .btn:hover { background:#f1f4f9; }
-    .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-    .btn.primary:hover { background:var(--accent-dark); border-color:var(--accent-dark); }
+    .btn { display:inline-block; border:1px solid var(--border); border-radius:9px; padding:10px 18px; text-decoration:none; color:var(--ink); background:var(--panel-2); font-weight:500; transition:background 130ms ease, border-color 130ms ease, box-shadow 130ms ease, transform 130ms ease, filter 130ms ease; }
+    .btn:hover { border-color:var(--accent-line); transform:translateY(-1px); }
+    .btn.primary { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; border-color:transparent; box-shadow:var(--glow); font-weight:600; }
+    .btn.primary:hover { filter:brightness(1.08); }
     .btn.muted { color:var(--muted); cursor:default; }
-    .btn.muted:hover { background:#fff; }
-    a.btn:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .btn.muted:hover { transform:none; border-color:var(--border); }
+    a:focus-visible, .btn:focus-visible { outline:none; box-shadow:0 0 0 3px var(--accent-bg), 0 0 0 1px var(--accent-line); }
 
-    .hero { text-align:center; padding:56px 0 36px; }
-    .hero svg { display:block; margin:0 auto 18px; }
-    .hero h1 { font-size:42px; line-height:1.12; margin:0 0 14px; letter-spacing:-0.02em; }
-    .hero h1 .accent { color:var(--accent); }
-    .hero p { font-size:19px; color:var(--muted); max-width:600px; margin:0 auto 26px; }
+    .hero { text-align:center; padding:64px 0 40px; }
+    .hero svg { display:block; margin:0 auto 20px; filter:drop-shadow(0 10px 30px rgba(99,102,241,.35)); }
+    .hero h1 { font-size:46px; line-height:1.1; margin:0 0 16px; letter-spacing:-0.03em; }
+    .hero p { font-size:19px; color:var(--muted); max-width:620px; margin:0 auto 28px; }
     .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
 
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:44px 0; }
-    .card { border:1px solid var(--line); border-radius:12px; padding:20px; background:#fff; transition:box-shadow 140ms ease, transform 140ms ease; }
-    .card:hover { box-shadow:0 6px 20px rgba(31,35,48,.07); transform:translateY(-2px); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:52px 0; }
+    .card { border:1px solid var(--border); border-radius:14px; padding:20px; background:var(--panel); transition:box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease; }
+    .card:hover { box-shadow:var(--glow); transform:translateY(-3px); border-color:var(--accent-line); }
     .card .ico { font-size:24px; line-height:1; margin-bottom:10px; display:block; }
-    .card h3 { margin:0 0 6px; font-size:17px; }
+    .card h3 { margin:0 0 6px; font-size:17px; letter-spacing:-.01em; }
     .card p { margin:0; color:var(--muted); font-size:15px; }
+    code { font-family:ui-monospace,SFMono-Regular,monospace; font-size:.92em; background:var(--panel-2); border:1px solid var(--border); padding:1px 6px; border-radius:6px; }
 
-    section h2 { font-size:26px; letter-spacing:-0.01em; }
+    section h2 { font-size:28px; letter-spacing:-0.02em; }
     .steps { list-style:none; counter-reset:step; padding:0; margin:20px 0 0; display:grid; gap:14px; }
-    .steps li { counter-increment:step; position:relative; padding:14px 16px 14px 56px; border:1px solid var(--line); border-radius:12px; background:#fff; }
-    .steps li::before {
-      content:counter(step); position:absolute; left:16px; top:50%; transform:translateY(-50%);
-      width:28px; height:28px; border-radius:8px; background:var(--accent-bg); color:var(--accent);
-      font-weight:700; display:flex; align-items:center; justify-content:center;
-    }
+    .steps li { counter-increment:step; position:relative; padding:15px 16px 15px 58px; border:1px solid var(--border); border-radius:14px; background:var(--panel); }
+    .steps li::before { content:counter(step); position:absolute; left:16px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; box-shadow:var(--glow); }
 
-    .privacy { margin:44px 0; padding:18px 20px; border-radius:12px; background:var(--accent-bg); color:var(--accent-dark);
-      text-align:center; font-weight:600; font-size:15px; }
+    .privacy { margin:52px 0; padding:20px; border-radius:14px; background:var(--accent-bg); color:var(--accent); border:1px solid var(--accent-line); text-align:center; font-weight:600; font-size:15px; font-family:ui-monospace,SFMono-Regular,monospace; }
 
-    footer { border-top:1px solid var(--line); margin-top:48px; padding:24px 0; color:var(--muted); font-size:14px; }
+    footer { border-top:1px solid var(--border); margin-top:48px; padding:24px 0; color:var(--muted); font-size:14px; }
     footer a { color:var(--muted); }
 
-    @media (prefers-reduced-motion: reduce) { *, .btn, .card { transition:none !important; } .card:hover { transform:none; } }
-    @media (max-width: 560px) { .hero h1 { font-size:32px; } .hero p { font-size:17px; } }
+    @media (prefers-reduced-motion: reduce) { *, .btn, .card { transition:none !important; } .card:hover, .btn:hover { transform:none; } }
+    @media (max-width: 560px) { .hero h1 { font-size:34px; } .hero p { font-size:17px; } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <span class="brand">
-        <svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#185fa5"/><rect x="22" y="22" width="56" height="60" rx="7" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#0d4073"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#185fa5"/></svg>
-        <span>Prompt<span class="accent">Vault</span></span>
+        <svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true"><defs><linearGradient id="pvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#pvg)"/><rect x="22" y="22" width="56" height="60" rx="8" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#4f46e5"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#8b5cf6"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#a78bfa"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#c4b5fd"/></svg>
+        <span class="grad">PromptVault</span>
       </span>
       <a class="btn primary" href="/app">Open the app</a>
     </header>
 
     <section class="hero">
-      <svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#185fa5"/><rect x="22" y="22" width="56" height="60" rx="7" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#0d4073"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#185fa5"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#185fa5"/></svg>
-      <h1>Your AI prompts, in your<br>own <span class="accent">Google Drive</span>.</h1>
+      <svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><rect width="100" height="100" rx="24" fill="url(#pvg)"/><rect x="22" y="22" width="56" height="60" rx="8" fill="#f8fafc"/><rect x="39" y="15" width="22" height="11" rx="4" fill="#4f46e5"/><rect x="33" y="37" width="34" height="6" rx="3" fill="#8b5cf6"/><rect x="33" y="49" width="34" height="6" rx="3" fill="#a78bfa"/><rect x="33" y="61" width="20" height="6" rx="3" fill="#c4b5fd"/></svg>
+      <h1>Your AI prompts, in your<br>own <span class="grad">Google Drive</span>.</h1>
       <p>Save reusable prefaces, guardrails, personas and snippets once — reuse them across Claude, ChatGPT, Gemini, and any text field. Free, private, and backed by storage you already own.</p>
       <div class="cta">
         <a class="btn primary" href="/app">Open the app</a>

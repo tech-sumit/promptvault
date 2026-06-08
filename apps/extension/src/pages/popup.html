@@ -3,128 +3,60 @@
 <head>
   <meta charset="utf-8" />
   <title>PromptVault</title>
+  <!--PV_THEME-->
   <style>
-    :root {
-      --accent:#185fa5; --accent-dark:#0d4073; --accent-bg:#e6f1fb;
-      --ink:#1f2330; --muted:#5b6470; --line:#e7e9ee; --bg:#f7f9fc;
-      --danger:#c0392b; --ok:#2e7d32;
-    }
-    * { box-sizing: border-box; }
-    body {
-      width: 340px; margin: 0; background: var(--bg); color: var(--ink);
-      font: 14px -apple-system, system-ui, sans-serif;
-    }
-    header {
-      display:flex; align-items:center; gap:8px; padding:10px 12px;
-      background:#fff; border-bottom:1px solid var(--line);
-    }
-    header .mark { display:flex; }
-    header b { flex:1; font-size:15px; }
-    button {
-      font: inherit; cursor: pointer; border:1px solid var(--line); background:#fff;
-      color: var(--ink); border-radius:8px; padding:6px 10px;
-      transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
-    }
-    button:hover { border-color:#cfd4dd; box-shadow:0 1px 3px rgba(15,23,42,.08); }
-    button:active { transform: translateY(1px); }
-    button.primary { background: var(--accent); color:#fff; border-color: var(--accent); }
-    button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-    button.ghost { background: transparent; border-color: transparent; }
-    button.ghost:hover { background: var(--accent-bg); box-shadow:none; }
-    button.icon { padding:6px 8px; font-size:15px; line-height:1; }
-    button:focus-visible, input:focus-visible, a:focus-visible {
-      outline: 2px solid var(--accent); outline-offset: 2px;
-    }
-    input, textarea, select {
-      font:inherit; color:var(--ink); padding:8px 10px;
-      border:1px solid var(--line); border-radius:8px; background:#fff;
-      transition: border-color 140ms ease, box-shadow 140ms ease;
-    }
-    input:focus, textarea:focus, select:focus {
-      outline:none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg);
-    }
-    #search { width:100%; }
-    .wrap { padding:10px 12px; }
-    #list {
-      max-height: 360px; overflow:auto; display:flex; flex-direction:column;
-      gap:8px; margin-top:10px;
-    }
-    .item {
-      border:1px solid var(--line); border-radius:12px; padding:10px; background:#fff;
-      transition: border-color 140ms ease, box-shadow 140ms ease;
-    }
-    .item:hover { border-color:#d4dae3; box-shadow:0 1px 4px rgba(15,23,42,.06); }
-    .pill {
-      display:inline-block; background:var(--accent-bg); color:var(--accent);
-      border-radius:8px; padding:2px 8px; font-size:11px; font-weight:600;
-      text-transform:capitalize; letter-spacing:.01em;
-    }
-    .title { font-weight:600; margin:6px 0 2px; line-height:1.3; }
-    .preview { color:var(--muted); font-size:12px; line-height:1.4; max-height:2.8em; overflow:hidden; }
-    .preview.md { color:var(--ink); max-height:140px; overflow:auto; }
-    .preview.md p { margin:0 0 6px; }
-    .preview.md h1, .preview.md h2, .preview.md h3, .preview.md h4 { margin:6px 0 3px; font-size:13px; line-height:1.3; }
-    .preview.md ul, .preview.md ol { margin:3px 0 6px; padding-left:16px; }
-    .preview.md a { color:var(--accent); }
-    .preview.md code { background:#eef1f6; padding:1px 4px; border-radius:4px; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; }
-    .preview.md pre { background:#0f172a; color:#e2e8f0; padding:8px 10px; border-radius:7px; overflow:auto; margin:5px 0; }
-    .preview.md pre code { background:none; padding:0; color:inherit; }
-    .preview.md blockquote { margin:5px 0; padding:1px 0 1px 8px; border-left:3px solid var(--line); color:var(--muted); }
-    .thumbwrap { margin-top:8px; border:1px solid var(--line); border-radius:8px; overflow:hidden; min-height:60px; display:flex; align-items:center; justify-content:center; background:#f1f3f7; }
-    .thumbwrap.failed::after { content:'Preview unavailable'; color:var(--muted); font-size:11px; padding:14px; }
-    .card-img { display:block; width:100%; max-height:180px; object-fit:contain; opacity:0; transition:opacity .2s ease; }
-    .card-img.loaded { opacity:1; }
-    .row { display:flex; gap:6px; margin-top:8px; }
-    .row button { flex:0 0 auto; }
-    .muted { color:var(--muted); }
+    body { width: 340px; margin: 0; font-size: 14px; }
+    header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--panel); border-bottom: 1px solid var(--border); }
+    header .mark { display: flex; }
+    header b { flex: 1; font-size: 15px; letter-spacing: -.01em; background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    button.icon { padding: 6px 8px; font-size: 15px; line-height: 1; }
+    #search { width: 100%; }
+    .wrap { padding: 10px 12px; }
+    #list { max-height: 360px; overflow: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .item { border: 1px solid var(--border); border-radius: var(--r); padding: 10px; background: var(--panel); transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease); }
+    .item:hover { border-color: var(--accent-line); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+    .title { font-weight: 600; margin: 6px 0 2px; line-height: 1.3; letter-spacing: -.01em; }
+    .preview { color: var(--muted); font-size: 12px; line-height: 1.4; max-height: 2.8em; overflow: hidden; }
+    .preview.md { color: var(--ink); max-height: 140px; overflow: auto; }
+    .preview.md p { margin: 0 0 6px; }
+    .preview.md h1, .preview.md h2, .preview.md h3, .preview.md h4 { margin: 6px 0 3px; font-size: 13px; line-height: 1.3; }
+    .preview.md ul, .preview.md ol { margin: 3px 0 6px; padding-left: 16px; }
+    .preview.md code { background: var(--panel-2); padding: 1px 4px; border-radius: 4px; font-family: var(--mono); font-size: 11px; }
+    .preview.md pre { background: #0b0c12; color: #d7dae6; padding: 8px 10px; border-radius: var(--r-sm); overflow: auto; margin: 5px 0; border: 1px solid var(--border); }
+    .preview.md pre code { background: none; padding: 0; color: inherit; }
+    .preview.md blockquote { margin: 5px 0; padding: 1px 0 1px 8px; border-left: 3px solid var(--border-strong); color: var(--muted); }
+    .thumbwrap { margin-top: 8px; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; min-height: 60px; display: flex; align-items: center; justify-content: center; background: var(--panel-2); }
+    .thumbwrap.failed::after { content: 'Preview unavailable'; color: var(--muted); font-size: 11px; padding: 14px; }
+    .card-img { display: block; width: 100%; max-height: 180px; object-fit: contain; opacity: 0; transition: opacity var(--med) var(--ease); }
+    .card-img.loaded { opacity: 1; }
+    .row { display: flex; gap: 6px; margin-top: 8px; }
+    .row button { flex: 0 0 auto; }
 
-    /* states */
-    .state { text-align:center; padding:26px 16px 22px; }
-    .state .mark { display:flex; justify-content:center; margin-bottom:12px; }
-    .state h2 { margin:0 0 4px; font-size:15px; }
-    .state p { margin:0 auto 14px; color:var(--muted); font-size:13px; max-width:240px; line-height:1.45; }
-    .state .actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+    .state { text-align: center; padding: 26px 16px 22px; }
+    .state .mark { display: flex; justify-content: center; margin-bottom: 12px; }
+    .state h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: -.01em; }
+    .state p { margin: 0 auto 14px; color: var(--muted); font-size: 13px; max-width: 240px; line-height: 1.45; }
+    .state .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 
-    .spinner {
-      width:22px; height:22px; border:2.5px solid var(--accent-bg);
-      border-top-color: var(--accent); border-radius:50%;
-      animation: spin .7s linear infinite; margin:0 auto;
-    }
+    .spinner { width: 22px; height: 22px; border: 2.5px solid var(--accent-bg); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* quick add */
-    .add-toggle {
-      width:100%; margin-top:10px; text-align:left; color:var(--accent);
-      border-style:dashed; font-weight:500;
-    }
-    .add { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
-    .add input, .add textarea, .add select { width:100%; }
-    .add textarea { resize:vertical; min-height:48px; }
-    .add .add-actions { display:flex; gap:6px; }
-    .add .add-actions button { flex:1; }
+    .add-toggle { width: 100%; margin-top: 10px; justify-content: flex-start; color: var(--accent); border-style: dashed; font-weight: 500; }
+    .add { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .add textarea { min-height: 48px; }
+    .add .add-actions { display: flex; gap: 6px; }
+    .add .add-actions button { flex: 1; }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, button { transition: none !important; }
-      .spinner { animation-duration: 1.4s; }
-    }
-    #pv-toast {
-      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(8px);
-      background: #1f2330; color: #fff; padding: 8px 14px; border-radius: 8px;
-      font-size: 12.5px; max-width: 90vw; box-shadow: 0 6px 24px rgba(15,23,42,.28);
-      opacity: 0; pointer-events: none; z-index: 9999;
-      transition: opacity 140ms ease, transform 140ms ease;
-    }
+    #pv-toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(8px); background: var(--elev); color: var(--ink); border: 1px solid var(--border); padding: 9px 14px; border-radius: var(--r-sm); font-size: 12.5px; max-width: 90vw; box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; z-index: 9999; transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease); }
     #pv-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    #pv-toast.error { background: var(--danger); }
-    @media (prefers-reduced-motion: reduce) {
-      #pv-toast { transition: opacity 140ms ease; transform: translateX(-50%); }
-      #pv-toast.show { transform: translateX(-50%); }
-    }
+    #pv-toast.error { border-color: var(--danger); color: var(--danger); }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.4s; } #pv-toast { transition: opacity var(--fast) ease; } }
   </style>
 </head>
 <body>
   <header>
     <span class="mark" id="brand"></span><b>PromptVault</b>
+    <button id="theme-toggle" class="icon ghost" title="Theme" aria-label="Toggle theme">🖥</button>
     <button id="open-dash" class="icon ghost" title="Open dashboard" aria-label="Open dashboard">⚙</button>
   </header>
 
