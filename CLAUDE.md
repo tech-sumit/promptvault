@@ -37,11 +37,11 @@ Flat file tree under `PromptVault/` (no `src/`). Scripts are loaded as plain glo
 
 - **`store.js`** → global `PV`. The storage layer: CRUD over `chrome.storage` keys `p:<id>`, reading/merging from **both** `sync` and `local` (newest `updated` wins), `PV.save` writes to `sync` and **falls back to `local` on quota error**, settings (`PV.settings`), and `PV.seedIfEmpty`. Also holds the fixed `PV.CATEGORIES` set.
 - **`drive.js`** → global `PVDrive`. Google Drive OAuth + folder management + multipart upload/list/download (blob fetch with bearer token).
-- **`background.js`** (service worker) → two static "capture" context menus (**Save selection** / **Save image** to PromptVault) and periodic Drive sync. It does **not** inject into pages.
-- **`content.js`** → a minimal toast receiver only (shows "Saved to PromptVault" feedback via `PV_TOAST`). No field injection.
+- **`background.js`** (service worker) → builds the **Paste from PromptVault** context submenu from saved prompts (+ static **Save selection** / **Save image** capture menus), routes a chosen item to the active tab, rebuilds the submenu on storage changes, and runs periodic Drive sync.
+- **`content.js`** → handles paste into the page: **text** is inserted at the caret (native value setter + bubbling `input`, so React editors register it; `execCommand('insertText')`/Range fallback for contenteditable); **image** is copied to the clipboard. Clipboard writes here use `execCommand('copy')` — allowed without a user gesture because of the `clipboardWrite` permission (the async Clipboard API is **not**). Also shows toasts via `PV_TOAST`.
 - **`popup.html`/`popup.js`** — toolbar popup (~340px): search, list, **Copy** (text or image), quick-add.
 
-**Using a prompt = copy to clipboard, then paste.** This is deliberate: a content script can only inject into a page on normal websites (not `chrome://`, the New Tab page, the Web Store, or browser-native AI surfaces), and images can't be typed into a field at all — whereas pasting works on every page. So clicking a prompt in the popup (or **Copy image** in the dashboard) copies it; the user pastes with ⌘/Ctrl+V anywhere.
+**Two ways to use a prompt:** (1) right-click → **Paste from PromptVault** → text inserts straight into the focused field; an image is copied so you paste it with ⌘/Ctrl+V. (2) the popup/dashboard **Copy** buttons copy to the clipboard. Field insertion only works on normal websites (not `chrome://`, New Tab, the Web Store, or browser-native AI boxes) and never for images, so the popup copy path is the universal fallback.
 - **`dashboard.html`/`dashboard.js`** — options page: full CRUD, category filter chips, import/export, sync-usage pill, Drive panel, editor modal with media upload.
 
 ### Data model (PRD §6)
@@ -53,10 +53,12 @@ Flat file tree under `PromptVault/` (no `src/`). Scripts are loaded as plain glo
 ### Message contracts (PRD §9 — must match exactly across files)
 | Message | Sender → Receiver | Payload | Response |
 |---|---|---|---|
+| `PV_INJECT` | background → content | `{text}` | `{ok}` / `{ok:false, copied?}` |
+| `PV_INJECT_MEDIA` | background → content | `{dataUrl, url}` | `{ok, copied?}` / `{ok:false}` |
 | `PV_TOAST` | background → content | `{text}` | — |
 | `PV_SYNC_NOW` | popup/dashboard → background | — | sync result |
 
-Clipboard image copy (popup "Copy image", dashboard "Copy image") must go through `ui/clipboard-image.js`, which **re-encodes to PNG via canvas first** — Chrome's clipboard `write()` only accepts `image/png`, so copying a JPEG/WebP blob directly throws. Copy runs in a focused extension page (popup/dashboard); a content script can't write to the clipboard without a user gesture, which is why copying lives there, not in the page.
+Clipboard image copy must go through `ui/clipboard-image.js`, which **re-encodes to PNG via canvas first** — Chrome's clipboard `write()` only accepts `image/png`, so copying a JPEG/WebP blob directly throws. It tries the async Clipboard API (works in the focused popup/dashboard), then falls back to `execCommand('copy')` of a rendered `<img>` (works in a content script via the `clipboardWrite` permission).
 
 When changing any message name, update both sender and receiver — mismatches are a defined failure mode.
 

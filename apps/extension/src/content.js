@@ -1,6 +1,70 @@
-// The only thing PromptVault does inside a page now is show a small toast when
-// you save a selection or image to your vault. Using prompts happens in the
-// popup (copy → paste), so there's no field-injection here.
+import { copyImageToClipboard } from './ui/clipboard-image.js';
+
+const TEXT_INPUT_TYPES = new Set(['text', 'search', 'url', 'email', 'tel', 'password', '']);
+
+let lastEditable = null;
+
+function isEditable(el) {
+  if (!el) return false;
+  if (el.tagName === 'TEXTAREA') return true;
+  if (el.tagName === 'INPUT') return TEXT_INPUT_TYPES.has((el.type || '').toLowerCase());
+  return !!el.isContentEditable;
+}
+
+export function insertIntoField(el, text) {
+  if (!isEditable(el)) return false;
+
+  if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+    const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? el.value.length;
+    const next = el.value.slice(0, start) + text + el.value.slice(end);
+    setter.call(el, next); // native setter so React-controlled editors register the change
+    const caret = start + text.length;
+    if (el.setSelectionRange) el.setSelectionRange(caret, caret);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+
+  // contenteditable
+  el.focus();
+  let ok = false;
+  try { ok = document.execCommand('insertText', false, text); } catch { ok = false; }
+  if (!ok) {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount) {
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(document.createTextNode(text));
+    }
+  }
+  el.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  return true;
+}
+
+function pickTarget() {
+  if (lastEditable && document.contains(lastEditable)) return lastEditable;
+  const active = document.activeElement;
+  return isEditable(active) ? active : null;
+}
+
+// execCommand copy works in a content script WITHOUT a user gesture because the
+// extension holds the clipboardWrite permission (the async Clipboard API does
+// not get that exemption). Used for the link/text fallback.
+function copyTextExec(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-100000px;top:0;';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  return ok;
+}
+
 function toast(text) {
   const el = document.createElement('div');
   el.textContent = text;
@@ -15,7 +79,40 @@ function toast(text) {
 }
 
 function init() {
-  chrome.runtime.onMessage.addListener((msg) => {
+  document.addEventListener('focusin', (e) => { if (isEditable(e.target)) lastEditable = e.target; }, true);
+  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    // Text: insert straight at the caret (no clipboard needed); fall back to copy.
+    if (msg && msg.type === 'PV_INJECT') {
+      const target = pickTarget();
+      if (insertIntoField(target, msg.text)) {
+        toast('Pasted into the field');
+        sendResponse({ ok: true });
+      } else {
+        const copied = copyTextExec(msg.text);
+        toast(copied ? 'No field focused — copied, press ⌘/Ctrl+V' : 'No text field focused here');
+        sendResponse({ ok: false, copied });
+      }
+      return true;
+    }
+    // Image: copy to the clipboard (via execCommand) so it can be pasted.
+    if (msg && msg.type === 'PV_INJECT_MEDIA') {
+      (async () => {
+        let blob;
+        try { blob = await (await fetch(msg.dataUrl)).blob(); }
+        catch { toast('Could not load image'); sendResponse({ ok: false }); return; }
+        if (await copyImageToClipboard(blob)) {
+          toast('Image copied — press ⌘/Ctrl+V to paste');
+          sendResponse({ ok: true, copied: true });
+        } else if (msg.url && copyTextExec(msg.url)) {
+          toast('Image link copied — paste to insert');
+          sendResponse({ ok: true, copied: true });
+        } else {
+          toast('Could not copy the image here');
+          sendResponse({ ok: false });
+        }
+      })();
+      return true;
+    }
     if (msg && msg.type === 'PV_TOAST') toast(msg.text);
   });
 }

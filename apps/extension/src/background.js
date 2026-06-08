@@ -1,13 +1,26 @@
 import { getVault } from './host/vault-factory.js';
 import { getSettings } from './host/settings.js';
 
-// Context menus are static "capture" actions — they don't depend on the prompt
-// list. Using a saved prompt happens in the popup (copy → paste), which works on
-// every page; injecting into a page field does not, so we don't offer it here.
-async function buildMenus() {
+// Children of the "Paste from PromptVault" submenu — one per saved prompt.
+export function buildMenuChildren(prompts, connected) {
+  if (!connected) return [{ id: 'pv-setup', title: 'Finish PromptVault setup' }];
+  if (!prompts.length) return [{ id: 'pv-empty', title: 'No items yet — open dashboard' }];
+  return prompts.slice(0, 18).map((p) => ({ id: `pv-inject:${p.id}`, title: `[${p.category}] ${p.title}` }));
+}
+
+const CTX = ['editable', 'page', 'selection'];
+
+async function rebuildMenus() {
   await chrome.contextMenus.removeAll();
   chrome.contextMenus.create({ id: 'pv-save', title: 'Save selection to PromptVault', contexts: ['selection'] });
   chrome.contextMenus.create({ id: 'pv-save-image', title: 'Save image to PromptVault', contexts: ['image'] });
+  chrome.contextMenus.create({ id: 'pv-parent', title: 'Paste from PromptVault', contexts: CTX });
+  const vault = await getVault();
+  await vault.ready();
+  const connected = (await getSettings()).account != null;
+  for (const child of buildMenuChildren(vault.list(), connected)) {
+    chrome.contextMenus.create({ id: child.id, parentId: 'pv-parent', title: child.title, contexts: CTX });
+  }
 }
 
 let syncTimer = null;
@@ -28,6 +41,33 @@ async function syncNow() {
 
 function notify(tab, text) {
   if (tab && tab.id != null) chrome.tabs.sendMessage(tab.id, { type: 'PV_TOAST', text }, () => void chrome.runtime.lastError);
+}
+
+async function blobToDataUrl(blob) {
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  const CHUNK = 0x8000; // chunk to avoid arg-count limits on String.fromCharCode
+  for (let i = 0; i < buf.length; i += CHUNK) binary += String.fromCharCode.apply(null, buf.subarray(i, i + CHUNK));
+  return `data:${blob.type || 'application/octet-stream'};base64,${btoa(binary)}`;
+}
+
+// Paste a prompt into the active tab. Text is inserted at the caret; an image is
+// downloaded and handed to the content script to copy to the clipboard.
+async function injectPromptToTab(tab, p) {
+  if (!p || !tab || tab.id == null) return;
+  const isImage = p.drive && /^image\//.test(p.drive.mimeType || '');
+  if (isImage) {
+    try {
+      const vault = await getVault();
+      const blob = await vault.blob(p.drive.id);
+      const dataUrl = await blobToDataUrl(blob);
+      chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT_MEDIA', dataUrl, url: p.url || '' }, () => void chrome.runtime.lastError);
+      return;
+    } catch (e) {
+      // Drive download failed — fall through to text/link so the click still does something.
+    }
+  }
+  chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT', text: p.body || p.url || '' }, () => void chrome.runtime.lastError);
 }
 
 export function imageName(srcUrl, mime) {
@@ -60,6 +100,14 @@ async function onMenuClick(info, tab) {
     } catch (e) {
       notify(tab, `Couldn't save image: ${e && e.message ? e.message : 'failed'}`);
     }
+  } else if (id === 'pv-setup') {
+    chrome.tabs.create({ url: 'onboarding.html' });
+  } else if (id === 'pv-empty') {
+    chrome.runtime.openOptionsPage();
+  } else if (typeof id === 'string' && id.startsWith('pv-inject:')) {
+    const vault = await getVault();
+    await vault.ready();
+    await injectPromptToTab(tab, vault.get(id.slice('pv-inject:'.length)));
   }
 }
 
@@ -74,12 +122,12 @@ function init() {
   chrome.runtime.onInstalled.addListener((details) => {
     if (details.reason === 'install') chrome.tabs.create({ url: 'onboarding.html' });
     chrome.alarms.create('pv_sync', { periodInMinutes: 5 });
-    buildMenus();
+    rebuildMenus();
   });
-  chrome.runtime.onStartup.addListener(() => { buildMenus(); syncNow(); });
+  chrome.runtime.onStartup.addListener(() => { rebuildMenus(); syncNow(); });
   chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'pv_sync') syncNow(); });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && (changes.pv_doc || changes.settings)) debouncedSync();
+    if (area === 'local' && (changes.pv_doc || changes.settings)) { rebuildMenus(); debouncedSync(); }
   });
   chrome.contextMenus.onClicked.addListener(onMenuClick);
   chrome.runtime.onMessage.addListener(onMessage);
