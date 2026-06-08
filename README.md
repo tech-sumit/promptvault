@@ -5,7 +5,7 @@ them into Claude, ChatGPT, Gemini, or any text field — from a **browser extens
 or the **web app**. **No backend:** prompts live in *your own* Google Drive
 (`vault.json`, `drive.file` scope); the app just reads/writes it.
 
-🌐 **Live:** https://prompt-vault-01.web.app
+🌐 **Live:** https://tech-sumit.github.io/promptvault
 
 ## Monorepo layout (npm workspaces)
 
@@ -53,4 +53,4 @@ promo tiles are in `apps/extension/store-assets/`. Full guide:
 ## Privacy
 
 No servers, no telemetry. Data stays in the user's own Google Drive + browser. Least-privilege
-`drive.file` + `userinfo.email` scopes. Policy: https://prompt-vault-01.web.app/privacy
+`drive.file` + `userinfo.email` scopes. Policy: https://tech-sumit.github.io/promptvault/privacy

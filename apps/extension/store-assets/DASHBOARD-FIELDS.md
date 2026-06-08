@@ -24,7 +24,7 @@ HOW IT WORKS
 2. Connect your Google account (least-privilege access — PromptVault can only see the files it creates).
 3. Save prompts, then right-click or use the toolbar popup to inject them anywhere.
 
-The companion web app at https://prompt-vault-01.web.app manages the same library from any browser.
+The companion web app at https://tech-sumit.github.io/promptvault manages the same library from any browser.
 
 PromptVault requests only the drive.file and email scopes, and its use of Google user data follows the Google API Services User Data Policy, including the Limited Use requirements.
 ```
@@ -39,11 +39,11 @@ PromptVault requests only the drive.file and email scopes, and its use of Google
 - **Official URL:** None (leave as-is)
 - **Homepage URL:**
   ```
-  https://prompt-vault-01.web.app
+  https://tech-sumit.github.io/promptvault
   ```
 - **Support URL:**
   ```
-  https://prompt-vault-01.web.app
+  https://tech-sumit.github.io/promptvault
   ```
 - **Mature content:** OFF
 
@@ -111,7 +111,7 @@ The core feature inserts a user-selected prompt into the focused text field on w
 
 **Privacy policy URL\***
 ```
-https://prompt-vault-01.web.app/privacy
+https://tech-sumit.github.io/promptvault/privacy
 ```
 
 ---

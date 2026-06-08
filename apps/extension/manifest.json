@@ -3,7 +3,7 @@
   "name": "PromptVault",
   "version": "1.0.2",
   "description": "Store reusable AI prompts in your own Google Drive and inject them into any text field.",
-  "homepage_url": "https://prompt-vault-01.web.app",
+  "homepage_url": "https://tech-sumit.github.io/promptvault",
   "action": {
     "default_popup": "popup.html",
     "default_title": "PromptVault"
