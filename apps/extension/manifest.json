@@ -10,7 +10,7 @@
   "content_scripts": [
     { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }
   ],
-  "permissions": ["contextMenus", "storage", "clipboardWrite", "identity", "alarms"],
+  "permissions": ["contextMenus", "storage", "clipboardWrite", "identity", "alarms", "offscreen"],
   "host_permissions": ["<all_urls>", "https://www.googleapis.com/*", "https://accounts.google.com/*"],
   "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr1Vmi9LkR2lDQksqlQ49dNHNtu0qWnNywlzEZkA6Z6uJQDUJJw/BsjMTPV4U5DfSHzJqF5xglLWtZLm5CEoHIUoXrPNNorL4Y1HEL0gN1ZbUNALjUqNBOE5/vIo7qyCgjgN87YE3i7nDSXDLcv3oH48Q5U245xAlURDGFY7SfbJ+gZLQxRgc33bWqzpIeeW2DJVoQoGoGSOnqPb0ZUySkP+X8JANpdhnt/2XkTK2aOMM7dI/kXjAXaZ+Pe5GzmqzScrlF9RXbONXVtCDfTjWCPGsgGOIeuboCb/XsyPGO8uCZbZLIvRpg2vK6xCmx0Q9L/qMeUBAepscvaT2zzQXuQIDAQAB"
