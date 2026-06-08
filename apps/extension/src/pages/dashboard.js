@@ -33,6 +33,9 @@ async function renderDrive() {
   connected = s.account != null;
   $('#drive-dot').classList.toggle('on', connected);
   $('#drive-status').textContent = connected ? `Connected: ${s.account}` : 'Not connected';
+  // Connect prompt only when disconnected; connected-only actions only when connected.
+  $('#connect-row').hidden = connected;
+  for (const id of ['sync-now', 'sync-drive', 'disconnect']) $(`#${id}`).hidden = !connected;
   $('#redirect').textContent = chrome.identity.getRedirectURL();
   setStatus(connected ? s.account : 'Not connected');
 }
