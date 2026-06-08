@@ -65,6 +65,25 @@ function copyTextExec(text) {
   return ok;
 }
 
+// Try to paste an image straight into a focused rich editor. Only contenteditable
+// targets can hold an image (a textarea/input can't), so we skip those.
+function autoPasteImage(blob) {
+  const target = pickTarget();
+  if (!target || !target.isContentEditable) return false;
+  target.focus();
+  // 1) Native paste of the clipboard we just wrote — works without a gesture
+  //    because of the clipboardRead permission.
+  try { if (document.execCommand('paste')) return true; } catch { /* ignore */ }
+  // 2) Synthetic paste event carrying the image file (editors that read
+  //    clipboardData.files and call preventDefault will handle it).
+  try {
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], 'image.png', { type: blob.type || 'image/png' }));
+    if (target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })) === false) return true;
+  } catch { /* ignore */ }
+  return false;
+}
+
 function toast(text) {
   const el = document.createElement('div');
   el.textContent = text;
@@ -94,13 +113,21 @@ function init() {
       }
       return true;
     }
-    // Image: copy to the clipboard (via execCommand) so it can be pasted.
+    // Image: copy to the clipboard, then try to paste it straight into a focused
+    // rich editor (execCommand('paste') needs the clipboardRead permission; a
+    // synthetic paste event is the fallback). If neither lands, it's still on the
+    // clipboard for a manual ⌘/Ctrl+V.
     if (msg && msg.type === 'PV_INJECT_MEDIA') {
       (async () => {
         let blob;
         try { blob = await (await fetch(msg.dataUrl)).blob(); }
         catch { toast('Could not load image'); sendResponse({ ok: false }); return; }
-        if (await copyImageToClipboard(blob)) {
+        const copied = await copyImageToClipboard(blob);
+        const pasted = copied && autoPasteImage(blob);
+        if (pasted) {
+          toast('Image pasted');
+          sendResponse({ ok: true });
+        } else if (copied) {
           toast('Image copied — press ⌘/Ctrl+V to paste');
           sendResponse({ ok: true, copied: true });
         } else if (msg.url && copyTextExec(msg.url)) {
