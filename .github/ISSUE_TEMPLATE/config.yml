@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security concern
+    url: mailto:sumit@sumitagrawal.dev
+    about: Please report anything touching tokens, scopes, or data leaving the device privately — not as a public issue.
+  - name: Try the live web app
+    url: https://tech-sumit.github.io/promptvault
+    about: Reproduce in the hosted app before filing.
