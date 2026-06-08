@@ -51,8 +51,8 @@ function renderList() {
       ${p.body ? `<div class="preview md">${renderMarkdown(p.body)}</div>` : ''}
       ${isImage ? `<div class="thumbwrap"><img class="card-img" data-drive="${escapeHtml(p.drive.id)}" alt="${escapeHtml(p.title)}" /></div>` : ''}
       <div class="row">
-        <button class="primary" data-inject="${escapeHtml(p.id)}">Inject</button>
-        <button data-copy="${escapeHtml(p.id)}">Copy</button>
+        <button class="primary" data-inject="${escapeHtml(p.id)}">${isImage ? 'Copy image' : 'Inject'}</button>
+        ${isImage ? '' : `<button data-copy="${escapeHtml(p.id)}">Copy</button>`}
       </div>
     </div>`;
   }).join('');
@@ -159,7 +159,17 @@ async function init() {
     if (injBtn) { inject(injBtn.getAttribute('data-inject'), injBtn); return; }
     if (cpBtn) {
       const p = vault.get(cpBtn.getAttribute('data-copy'));
-      if (p) navigator.clipboard.writeText(p.body).then(
+      if (!p) return;
+      if (p.drive && /^image\//.test(p.drive.mimeType || '')) {
+        flashButton(cpBtn, 'Copying…', 600);
+        vault.blob(p.drive.id).then((b) => copyImageToClipboard(b)).then((ok) => {
+          if (ok) { flashButton(cpBtn, 'Copied ✓'); toast('Image copied — paste into the page'); }
+          else if (p.url) { navigator.clipboard.writeText(p.url); toast('Link copied (image copy unavailable)'); }
+          else toast('Could not copy image', { error: true });
+        }).catch(() => toast('Could not copy image', { error: true }));
+        return;
+      }
+      navigator.clipboard.writeText(p.body || p.url || '').then(
         () => flashButton(cpBtn, 'Copied ✓'),
         () => toast('Could not copy', { error: true }),
       );

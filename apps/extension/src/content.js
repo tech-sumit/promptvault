@@ -49,6 +49,22 @@ function pickTarget() {
   return isEditable(active) ? active : null;
 }
 
+// execCommand copy works in a content script without a user gesture (the async
+// Clipboard API does not), as long as the page is focused — so it's the right
+// fallback for context-menu-triggered copies.
+function copyTextExec(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-100000px;top:0;';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  return ok;
+}
+
 function toast(text) {
   const el = document.createElement('div');
   el.textContent = text;
@@ -71,9 +87,9 @@ function init() {
         toast('Prompt injected');
         sendResponse({ ok: true });
       } else {
-        navigator.clipboard.writeText(msg.text).catch(() => {});
-        toast('No text field focused — copied to clipboard');
-        sendResponse({ ok: false, copied: true });
+        const copied = copyTextExec(msg.text);
+        toast(copied ? 'No text field focused — copied to clipboard' : 'No text field focused here');
+        sendResponse({ ok: false, copied });
       }
       return true;
     }
@@ -85,12 +101,11 @@ function init() {
         if (await copyImageToClipboard(blob)) {
           toast('Image copied — press ⌘/Ctrl+V to paste');
           sendResponse({ ok: true, copied: true });
-        } else if (msg.url) {
-          try { await navigator.clipboard.writeText(msg.url); } catch { /* ignore */ }
+        } else if (msg.url && copyTextExec(msg.url)) {
           toast('Image link copied — paste to insert');
           sendResponse({ ok: true, copied: true });
         } else {
-          toast('Could not copy image — click into the page and try again');
+          toast('Could not copy here — use the PromptVault toolbar popup to copy this image');
           sendResponse({ ok: false });
         }
       })();
