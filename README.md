@@ -1,11 +1,23 @@
 # PromptVault
 
+<p align="center">
+  <img src="screenshots/hero.png" alt="PromptVault — your AI prompts, in your own Google Drive. A free-forever prompt manager: browser extension + web app, no backend." width="840">
+</p>
+
 A clipboard/gallery manager for AI prompts. Save reusable prompts once and inject
 them into Claude, ChatGPT, Gemini, or any text field — from a **browser extension**
 or the **web app**. **No backend:** prompts live in *your own* Google Drive
 (`vault.json`, `drive.file` scope); the app just reads/writes it.
 
 🌐 **Live:** https://tech-sumit.github.io/promptvault
+
+## Screenshots
+
+The dashboard (web app and extension share the same UI), with system-aware dark/light:
+
+| Dark | Light |
+|------|-------|
+| ![PromptVault dashboard, dark theme](screenshots/dashboard-dark.png) | ![PromptVault dashboard, light theme](screenshots/dashboard-light.png) |
 
 ## Monorepo layout (npm workspaces)
 
@@ -54,6 +66,11 @@ promo tiles are in `apps/extension/store-assets/`. Full guide:
 
 No servers, no telemetry. Data stays in the user's own Google Drive + browser. Least-privilege
 `drive.file` + `userinfo.email` scopes. Policy: https://tech-sumit.github.io/promptvault/privacy
+
+## Contributing
+
+Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests,
+and the project's ground rules (no backend, least privilege, no secrets).
 
 ## License
 
