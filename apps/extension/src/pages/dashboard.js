@@ -30,7 +30,6 @@ async function renderDrive() {
   connected = s.account != null;
   $('#drive-dot').classList.toggle('on', connected);
   $('#drive-status').textContent = connected ? `Connected: ${s.account}` : 'Not connected';
-  $('#clientId').value = s.clientId || '';
   $('#redirect').textContent = chrome.identity.getRedirectURL();
   setStatus(connected ? s.account : 'Not connected');
 }
@@ -269,7 +268,7 @@ async function init() {
 
   $('#grid').addEventListener('click', async (e) => {
     if (e.target.id === 'empty-new') { openEditor(null); return; }
-    if (e.target.id === 'empty-connect') { $('#clientId').focus(); $('#clientId').scrollIntoView({ block: 'center' }); return; }
+    if (e.target.id === 'empty-connect') { $('#connect').click(); return; }
     if (e.target.id === 'empty-seed') { const n = await seedIfEmpty(vault); renderAll(); toast(`Added ${n} starter prompts`); return; }
     const t = e.target.closest('button[data-copy], button[data-copylink], button[data-copyimg], button[data-edit], button[data-del]');
     if (!t) return;
@@ -283,19 +282,17 @@ async function init() {
     else if (t.hasAttribute('data-del')) { if (confirm(`Delete "${p.title}"?`)) { await vault.remove(p.id); renderAll(); toast('Deleted'); } }
   });
 
-  $('#save-id').addEventListener('click', async () => { await patchSettings({ clientId: $('#clientId').value.trim() }); renderDrive(); toast('Client ID saved'); });
   $('#copy-redirect').addEventListener('click', (e) => { navigator.clipboard.writeText(chrome.identity.getRedirectURL()); flashButton(e.target, 'Copied ✓'); });
   $('#connect').addEventListener('click', async () => {
     const btn = $('#connect'); btn.disabled = true; btn.textContent = 'Connecting…'; setStatus('Connecting…');
     try {
-      await patchSettings({ clientId: $('#clientId').value.trim() });
       const info = await vault.connect();
       await patchSettings({ account: info.email });
       await vault.sync(); await vault.ready();
       await renderDrive(); renderAll();
       toast(`Connected as ${info.email}`);
     } catch (e) { toast(`Connect failed: ${e.message}`, { error: true }); await renderDrive(); }
-    finally { btn.disabled = false; btn.textContent = 'Connect'; }
+    finally { btn.disabled = false; btn.textContent = 'Connect Google Drive'; }
   });
   $('#disconnect').addEventListener('click', async () => {
     await vault.disconnect();
