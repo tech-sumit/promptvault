@@ -1,6 +1,6 @@
 <script>
   import { filterPrompts } from '../lib/controller.js';
-  import { CATEGORIES } from '@promptvault/core';
+  import { CATEGORIES, renderMarkdown } from '@promptvault/core';
   import { fade, scale, fly } from 'svelte/transition';
   import { flip } from 'svelte/animate';
 
@@ -106,15 +106,48 @@
     try { await navigator.clipboard.writeText(text || ''); controller.toast('Copied'); flashCopied(key); }
     catch { controller.toast('Copy failed', 'error'); }
   }
+  // Chrome's clipboard write() only accepts image/png, so re-encode first.
+  async function toPng(blob) {
+    if (blob.type === 'image/png') return blob;
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      return await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('toBlob failed'))), 'image/png'));
+    } finally { URL.revokeObjectURL(url); }
+  }
+
   async function copyImage(p, key) {
     try {
-      const blob = await controller.imageBlob(p);
-      await navigator.clipboard.write([new ClipboardItem({ [blob.type || p.drive.mimeType]: blob })]);
+      const png = await toPng(await controller.imageBlob(p));
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
       controller.toast('Image copied'); flashCopied(key);
     } catch {
       if (p.url) { await navigator.clipboard.writeText(p.url); controller.toast('Copied link instead'); flashCopied(key); }
       else controller.toast('Copy failed', 'error');
     }
+  }
+
+  // Drive's thumbnailLink is often empty/unreliable under drive.file, so load the
+  // real bytes via an authed fetch and cache the object URL for the session.
+  const imgCache = new Map();
+  function driveImg(node, id) {
+    let cancelled = false;
+    async function load(driveId) {
+      if (!driveId) return;
+      if (imgCache.has(driveId)) { node.src = imgCache.get(driveId); return; }
+      try {
+        const blob = await controller.imageBlob({ drive: { id: driveId } });
+        if (cancelled) return;
+        const objUrl = URL.createObjectURL(blob);
+        imgCache.set(driveId, objUrl);
+        node.src = objUrl;
+      } catch { /* leave empty */ }
+    }
+    load(id);
+    return { update(newId) { load(newId); }, destroy() { cancelled = true; } };
   }
 
   function exportFile() {
@@ -140,7 +173,6 @@
   $: visible = filterPrompts(state.prompts, { search: state.search, filter: state.filter });
   $: hint = (CATEGORIES.find((c) => editing && c.id === editing.category) || {}).hint || '';
   $: catLabel = (id) => (CATEGORIES.find((c) => c.id === id) || {}).label || id;
-  $: editorImg = previewUrl || (driveRef && driveRef.mimeType && driveRef.mimeType.startsWith('image/') ? driveRef.thumb : '');
 </script>
 
 <svelte:window on:dragenter={onDragEnter} on:dragleave={onDragLeave} on:dragover={onDragOver} on:drop={onDrop} />
@@ -217,7 +249,19 @@
   .card-head { display: flex; align-items: center; gap: 8px; }
   .title { font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .preview { color: var(--muted); font-size: 13px; line-height: 1.5; max-height: 4.5em; overflow: hidden; white-space: pre-wrap; }
+  /* rendered markdown preview */
+  .preview.md { color: var(--ink); white-space: normal; max-height: 240px; overflow: auto; }
+  .preview.md p { margin: 0 0 8px; }
+  .preview.md h1, .preview.md h2, .preview.md h3, .preview.md h4, .preview.md h5, .preview.md h6 { margin: 8px 0 4px; font-size: 14px; line-height: 1.3; }
+  .preview.md ul, .preview.md ol { margin: 4px 0 8px; padding-left: 18px; }
+  .preview.md li { margin: 2px 0; }
+  .preview.md a { color: var(--accent); }
+  .preview.md code { background: #eef1f6; padding: 1px 5px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
+  .preview.md pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 8px; overflow: auto; margin: 6px 0; }
+  .preview.md pre code { background: none; padding: 0; color: inherit; }
+  .preview.md blockquote { margin: 6px 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--line); color: var(--muted); }
   .card img { max-width: 100%; border-radius: 8px; display: block; }
+  .card img.thumb { max-height: 260px; object-fit: contain; background: #f1f3f7; min-height: 60px; }
   .card a.link { font-size: 13px; color: var(--accent); word-break: break-all; }
   .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
   .actions button { padding: 5px 10px; font-size: 13px; }
@@ -360,9 +404,9 @@
           <div class="card" animate:flip={{ duration: dur(220) }}>
             <div class="card-head"><span class="pill">{catLabel(p.category)}</span></div>
             <div class="title">{p.title}</div>
-            {#if p.body}<div class="preview">{p.body.slice(0, 200)}</div>{/if}
-            {#if p.drive && p.drive.mimeType && p.drive.mimeType.startsWith('image/') && p.drive.thumb}
-              <img src={p.drive.thumb} alt={p.title} loading="lazy" />
+            {#if p.body}<div class="preview md">{@html renderMarkdown(p.body)}</div>{/if}
+            {#if p.drive && p.drive.mimeType && p.drive.mimeType.startsWith('image/')}
+              <img class="thumb" use:driveImg={p.drive.id} alt={p.title} loading="lazy" />
             {/if}
             {#if p.url}<a class="link" href={p.url} target="_blank" rel="noreferrer">{p.url}</a>{/if}
             {#if p.tags.length}<div class="tags">{p.tags.join(', ')}</div>{/if}
@@ -396,7 +440,9 @@
       <input type="file" bind:this={fileInput} on:change={(e) => handleFiles(e.target.files)} hidden aria-label="Choose a file" />
       {#if driveRef}
         <div class="media-preview">
-          {#if editorImg}<img src={editorImg} alt="preview" />{:else}<div class="fileicon">📄</div>{/if}
+          {#if previewUrl}<img src={previewUrl} alt="preview" />
+          {:else if driveRef.mimeType && driveRef.mimeType.startsWith('image/')}<img use:driveImg={driveRef.id} alt="preview" />
+          {:else}<div class="fileicon">📄</div>{/if}
           <div class="meta">
             <div class="nm">{editing.title || 'Attached file'}</div>
             <div class="muted">{uploading ? upStatus : (upStatus || 'Stored in your Drive')}</div>
