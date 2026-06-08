@@ -3,6 +3,8 @@ import { getSettings, patchSettings } from '../host/settings.js';
 import { seedIfEmpty } from '../host/seed.js';
 import { escapeHtml } from '../ui/escape.js';
 import { markSvg, toast, flashButton } from '../ui/widgets.js';
+import { renderMarkdown } from '../ui/markdown.js';
+import { driveImageUrl, hydrateImages } from '../ui/media.js';
 import { CATEGORIES } from '@promptvault/core';
 
 const $ = (s) => document.querySelector(s);
@@ -68,12 +70,14 @@ function renderGrid() {
   if (!items.length) { $('#grid').innerHTML = '<p class="muted" style="grid-column:1/-1;text-align:center;padding:32px;">No items match your search.</p>'; return; }
   $('#grid').innerHTML = items.map((p) => {
     const isImage = p.drive && /^image\//.test(p.drive.mimeType || '');
+    const isFile = p.drive && !isImage;
     return `
       <div class="card">
         <span class="pill">${escapeHtml(p.category)}</span>
         <div class="title">${escapeHtml(p.title)}</div>
-        ${p.body ? `<div class="preview">${escapeHtml(p.body.slice(0, 200))}</div>` : ''}
-        ${isImage && p.drive.thumb ? `<img src="${escapeHtml(p.drive.thumb)}" alt="${escapeHtml(p.title)}" loading="lazy" />` : ''}
+        ${p.body ? `<div class="preview md">${renderMarkdown(p.body)}</div>` : ''}
+        ${isImage ? `<div class="thumbwrap"><img class="card-img" data-drive="${escapeHtml(p.drive.id)}" alt="${escapeHtml(p.title)}" /></div>` : ''}
+        ${isFile ? `<div class="filechip"><span class="ic">📄</span><span class="fn">${escapeHtml(p.title || 'File')}</span><span class="ty">${escapeHtml(p.drive.mimeType || 'file')}</span></div>` : ''}
         ${p.url ? `<a class="card-link" href="${escapeHtml(p.url)}" target="_blank" rel="noreferrer">Open link ↗</a>` : ''}
         ${p.tags.length ? `<div class="tags">${escapeHtml(p.tags.join(', '))}</div>` : ''}
         <div class="actions">
@@ -85,6 +89,7 @@ function renderGrid() {
         </div>
       </div>`;
   }).join('');
+  hydrateImages($('#grid'), vault);
 }
 
 function renderAll() { renderChips(); renderGrid(); }
@@ -101,14 +106,18 @@ function closeEditor() {
 function renderAttachment() {
   const box = $('#m-attach');
   if (!box) return;
-  const isImg = mPreviewUrl || (mDriveRef && /^image\//.test(mDriveRef.mimeType || '') && mDriveRef.thumb);
+  const isImg = !!mPreviewUrl || (mDriveRef && /^image\//.test(mDriveRef.mimeType || ''));
   if (mDriveRef) {
     const name = $('#m-title') ? $('#m-title').value : '';
-    box.innerHTML = `<div class="media-preview">`
-      + (isImg ? `<img src="${escapeHtml(mPreviewUrl || mDriveRef.thumb)}" alt="preview" />` : '<div class="fileicon">📄</div>')
-      + `<div class="meta"><div class="nm">${escapeHtml(name || 'Attached file')}</div><div class="muted">Stored in your Drive</div></div>`
+    const imgTag = mPreviewUrl
+      ? `<img src="${escapeHtml(mPreviewUrl)}" alt="preview" />`
+      : `<img data-drive="${escapeHtml(mDriveRef.id)}" alt="preview" />`;
+    box.innerHTML = `<div class="media-preview${isImg ? ' img' : ''}">`
+      + (isImg ? imgTag : '<div class="fileicon">📄</div>')
+      + `<div class="meta"><div class="nm">${escapeHtml(name || 'Attached file')}</div><div class="muted">${escapeHtml(mDriveRef.mimeType || 'Stored in your Drive')}</div></div>`
       + `<button class="sm" id="m-remove">Remove</button></div>`;
     $('#m-remove').addEventListener('click', () => { clearPreview(); mDriveRef = undefined; if ($('#m-url')) $('#m-url').value = ''; renderAttachment(); });
+    if (!mPreviewUrl && isImg) hydrateImages(box, vault);
   } else {
     box.innerHTML = `<div class="dropzone" id="m-drop">Drag &amp; drop a file here, or <span class="pick" id="m-pick">browse</span>`
       + `<div class="muted" style="margin-top:6px;">Uploads to your Google Drive — only a lightweight reference is stored.</div>`

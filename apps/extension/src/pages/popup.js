@@ -2,6 +2,8 @@ import { getVault } from '../host/vault-factory.js';
 import { getSettings } from '../host/settings.js';
 import { escapeHtml } from '../ui/escape.js';
 import { markSvg, toast, flashButton } from '../ui/widgets.js';
+import { renderMarkdown } from '../ui/markdown.js';
+import { hydrateImages } from '../ui/media.js';
 import { CATEGORIES } from '@promptvault/core';
 
 const $ = (s) => document.querySelector(s);
@@ -39,16 +41,21 @@ function renderList() {
     return;
   }
 
-  $('#list').innerHTML = items.map((p) => `
+  $('#list').innerHTML = items.map((p) => {
+    const isImage = p.drive && /^image\//.test(p.drive.mimeType || '');
+    return `
     <div class="item">
       <span class="pill">${escapeHtml(p.category)}</span>
       <div class="title">${escapeHtml(p.title)}</div>
-      <div class="preview">${escapeHtml(p.body.slice(0, 140))}</div>
+      ${p.body ? `<div class="preview md">${renderMarkdown(p.body)}</div>` : ''}
+      ${isImage ? `<div class="thumbwrap"><img class="card-img" data-drive="${escapeHtml(p.drive.id)}" alt="${escapeHtml(p.title)}" /></div>` : ''}
       <div class="row">
         <button class="primary" data-inject="${escapeHtml(p.id)}">Inject</button>
         <button data-copy="${escapeHtml(p.id)}">Copy</button>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
+  hydrateImages($('#list'), vault);
 }
 
 function showView() {
