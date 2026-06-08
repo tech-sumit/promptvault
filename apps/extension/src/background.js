@@ -12,6 +12,7 @@ const CTX = ['editable', 'page', 'selection'];
 async function rebuildMenus() {
   await chrome.contextMenus.removeAll();
   chrome.contextMenus.create({ id: 'pv-save', title: 'Save selection to PromptVault', contexts: ['selection'] });
+  chrome.contextMenus.create({ id: 'pv-save-image', title: 'Save image to PromptVault', contexts: ['image'] });
   chrome.contextMenus.create({ id: 'pv-parent', title: 'Inject prompt', contexts: CTX });
   const vault = await getVault();
   await vault.ready();
@@ -67,6 +68,14 @@ async function injectPromptToTab(tab, p) {
   chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT', text: p.body || p.url || '' }, () => void chrome.runtime.lastError);
 }
 
+function imageName(srcUrl, mime) {
+  try {
+    const base = (new URL(srcUrl).pathname.split('/').pop() || '').split('?')[0];
+    if (base && /\.[a-z0-9]{2,5}$/i.test(base)) return decodeURIComponent(base);
+  } catch { /* not a parseable URL */ }
+  return `image-${Date.now()}.${(mime && mime.split('/')[1]) || 'png'}`;
+}
+
 async function onMenuClick(info, tab) {
   const id = info.menuItemId;
   if (id === 'pv-save' && info.selectionText) {
@@ -75,6 +84,20 @@ async function onMenuClick(info, tab) {
     const text = info.selectionText;
     await vault.save({ category: 'snippet', title: text.slice(0, 48), body: text, tags: ['clipped'] });
     notify(tab, 'Saved to PromptVault');
+  } else if (id === 'pv-save-image' && info.srcUrl) {
+    try {
+      const vault = await getVault();
+      await vault.ready();
+      if ((await getSettings()).account == null) { notify(tab, 'Connect Google Drive first (open PromptVault)'); return; }
+      const blob = await (await fetch(info.srcUrl)).blob();
+      if (!/^image\//.test(blob.type)) { notify(tab, "That doesn't look like an image"); return; }
+      const name = imageName(info.srcUrl, blob.type);
+      const ref = await vault.upload(new File([blob], name, { type: blob.type }));
+      await vault.save({ category: 'media', title: name, body: '', url: ref.url, drive: { id: ref.id, mimeType: ref.mimeType, thumb: ref.thumb }, tags: ['clipped'] });
+      notify(tab, 'Image saved to PromptVault');
+    } catch (e) {
+      notify(tab, `Couldn't save image: ${e && e.message ? e.message : 'failed'}`);
+    }
   } else if (id === 'pv-setup') {
     chrome.tabs.create({ url: 'onboarding.html' });
   } else if (id === 'pv-empty') {
