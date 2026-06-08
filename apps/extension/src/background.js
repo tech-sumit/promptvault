@@ -50,23 +50,35 @@ async function blobToDataUrl(blob) {
   return `data:${blob.type || 'application/octet-stream'};base64,${btoa(binary)}`;
 }
 
+// Send a message to a tab's content script. Resolves to the content script's
+// response, or null if no content script is reachable (restricted page, or the
+// page wasn't reloaded after the extension updated).
+function sendToTab(tabId, msg) {
+  return new Promise((resolve) => {
+    chrome.tabs.sendMessage(tabId, msg, (resp) => {
+      if (chrome.runtime.lastError) resolve(null);
+      else resolve(resp || { ok: true });
+    });
+  });
+}
+
 // Route a prompt to a tab: image media → send bytes to the content script to copy
-// to the clipboard; otherwise inject text (body or link).
+// to the clipboard; otherwise inject text (body or link). Returns the content
+// script's response, or null if it couldn't be reached.
 async function injectPromptToTab(tab, p) {
-  if (!p || !tab || tab.id == null) return;
+  if (!p || !tab || tab.id == null) return null;
   const isImage = p.drive && /^image\//.test(p.drive.mimeType || '');
   if (isImage) {
     try {
       const vault = await getVault();
       const blob = await vault.blob(p.drive.id);
       const dataUrl = await blobToDataUrl(blob);
-      chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT_MEDIA', dataUrl, url: p.url || '' }, () => void chrome.runtime.lastError);
-      return;
+      return await sendToTab(tab.id, { type: 'PV_INJECT_MEDIA', dataUrl, url: p.url || '' });
     } catch (e) {
       // Drive download failed — fall through to text/link so the click still does something.
     }
   }
-  chrome.tabs.sendMessage(tab.id, { type: 'PV_INJECT', text: p.body || p.url || '' }, () => void chrome.runtime.lastError);
+  return await sendToTab(tab.id, { type: 'PV_INJECT', text: p.body || p.url || '' });
 }
 
 function imageName(srcUrl, mime) {
@@ -122,8 +134,8 @@ function onMessage(msg, _sender, sendResponse) {
         await vault.ready();
         const p = vault.get(msg.id);
         if (!p) { sendResponse({ ok: false, error: 'prompt not found' }); return; }
-        await injectPromptToTab(tab, p);
-        sendResponse({ ok: true });
+        const resp = await injectPromptToTab(tab, p);
+        sendResponse(resp || { ok: false, error: 'no content script' });
         return;
       }
       // back-compat: plain text injection
