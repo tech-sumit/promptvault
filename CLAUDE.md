@@ -8,7 +8,7 @@ This project is **spec-only**. The single source of truth is [`PromptVault-PRD.m
 
 ## What is being built
 
-**PromptVault** — a Manifest V3 browser extension for Chromium browsers (Chrome, Edge, Brave, Arc, Opera). It is a clipboard/gallery manager for AI prompts: users store reusable text and media, then inject any item into any web text field (Claude, ChatGPT, Gemini, or plain inputs) via right-click context menu or the toolbar popup, and can capture selected page text into the library.
+**PromptVault** — a Manifest V3 browser extension for Chromium browsers (Chrome, Edge, Brave, Arc, Opera). It is a clipboard/gallery manager for AI prompts: users store reusable text and media, then **copy** any item (text or image) from the toolbar popup and paste it into any app (Claude, ChatGPT, Gemini, or anywhere), and can capture selected page text or images into the library via the right-click context menu.
 
 **Free-forever architecture is a hard requirement, not an aspiration** — there is no backend:
 - Prompt text + metadata → `chrome.storage.sync` (the user's own browser/Google account).
@@ -37,9 +37,11 @@ Flat file tree under `PromptVault/` (no `src/`). Scripts are loaded as plain glo
 
 - **`store.js`** → global `PV`. The storage layer: CRUD over `chrome.storage` keys `p:<id>`, reading/merging from **both** `sync` and `local` (newest `updated` wins), `PV.save` writes to `sync` and **falls back to `local` on quota error**, settings (`PV.settings`), and `PV.seedIfEmpty`. Also holds the fixed `PV.CATEGORIES` set.
 - **`drive.js`** → global `PVDrive`. Google Drive OAuth + folder management + multipart upload/list/download (blob fetch with bearer token).
-- **`background.js`** (service worker) → builds context menus from saved prompts, routes injection, rebuilds menus on storage changes. `importScripts('store.js')`.
-- **`content.js`** → injects text **at the caret** into any editable element. Critical detail: for `<textarea>`/`<input>` it must set the value via the **native value setter** (`Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set`) then dispatch a bubbling `input` event, so React-controlled editors (ChatGPT/Claude/Gemini) register the change. For `contenteditable`, use `execCommand('insertText')` with a Selection/Range fallback. If no editable target, copy to clipboard and toast.
-- **`popup.html`/`popup.js`** — toolbar popup (~340px): search, list, Inject, Copy, quick-add.
+- **`background.js`** (service worker) → two static "capture" context menus (**Save selection** / **Save image** to PromptVault) and periodic Drive sync. It does **not** inject into pages.
+- **`content.js`** → a minimal toast receiver only (shows "Saved to PromptVault" feedback via `PV_TOAST`). No field injection.
+- **`popup.html`/`popup.js`** — toolbar popup (~340px): search, list, **Copy** (text or image), quick-add.
+
+**Using a prompt = copy to clipboard, then paste.** This is deliberate: a content script can only inject into a page on normal websites (not `chrome://`, the New Tab page, the Web Store, or browser-native AI surfaces), and images can't be typed into a field at all — whereas pasting works on every page. So clicking a prompt in the popup (or **Copy image** in the dashboard) copies it; the user pastes with ⌘/Ctrl+V anywhere.
 - **`dashboard.html`/`dashboard.js`** — options page: full CRUD, category filter chips, import/export, sync-usage pill, Drive panel, editor modal with media upload.
 
 ### Data model (PRD §6)
@@ -51,12 +53,10 @@ Flat file tree under `PromptVault/` (no `src/`). Scripts are loaded as plain glo
 ### Message contracts (PRD §9 — must match exactly across files)
 | Message | Sender → Receiver | Payload | Response |
 |---|---|---|---|
-| `PV_INJECT` | background/content → content | `{text}` | `{ok}` / `{ok:false, copied?}` |
-| `PV_INJECT_MEDIA` | background → content | `{dataUrl, url}` | `{ok, copied?}` / `{ok:false}` |
-| `PV_INJECT_ACTIVE` | popup → background | `{id}` (or legacy `{text}`) | `{ok}` / `{ok:false, error?}` |
 | `PV_TOAST` | background → content | `{text}` | — |
+| `PV_SYNC_NOW` | popup/dashboard → background | — | sync result |
 
-Image media items can't be injected as text. The background downloads the Drive blob, sends it to the content script as a data URL via `PV_INJECT_MEDIA`, and the content script copies it to the clipboard for the user to paste. Clipboard image copy must go through `ui/clipboard-image.js`, which **re-encodes to PNG via canvas first** — Chrome's clipboard `write()` only accepts `image/png`, so copying a JPEG/WebP blob directly throws. Link fallback if the copy fails.
+Clipboard image copy (popup "Copy image", dashboard "Copy image") must go through `ui/clipboard-image.js`, which **re-encodes to PNG via canvas first** — Chrome's clipboard `write()` only accepts `image/png`, so copying a JPEG/WebP blob directly throws. Copy runs in a focused extension page (popup/dashboard); a content script can't write to the clipboard without a user gesture, which is why copying lives there, not in the page.
 
 When changing any message name, update both sender and receiver — mismatches are a defined failure mode.
 

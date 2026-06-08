@@ -51,8 +51,8 @@ function renderList() {
       ${p.body ? `<div class="preview md">${renderMarkdown(p.body)}</div>` : ''}
       ${isImage ? `<div class="thumbwrap"><img class="card-img" data-drive="${escapeHtml(p.drive.id)}" alt="${escapeHtml(p.title)}" /></div>` : ''}
       <div class="row">
-        <button class="primary" data-inject="${escapeHtml(p.id)}">${isImage ? 'Copy image' : 'Inject'}</button>
-        ${isImage ? '' : `<button data-copy="${escapeHtml(p.id)}">Copy</button>`}
+        <button class="primary" data-copy="${escapeHtml(p.id)}">${isImage ? 'Copy image' : 'Copy'}</button>
+        ${p.url ? `<button data-copylink="${escapeHtml(p.id)}">Copy link</button>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -66,38 +66,28 @@ function showView() {
   if (connected) renderList();
 }
 
-function inject(id, btn) {
+// Copy a prompt to the clipboard (text or image), then close so the user can
+// paste. This runs in the popup — a focused extension page with a user gesture —
+// so the clipboard write succeeds, and pasting works on any page.
+function copyItem(id, btn) {
   const p = vault.get(id);
   if (!p) return;
-  // Images: copy here in the popup — a focused extension page with a user
-  // gesture — where the clipboard write actually succeeds, then paste into the page.
   if (p.drive && /^image\//.test(p.drive.mimeType || '')) {
     flashButton(btn, 'Copying…', 800);
     vault.blob(p.drive.id)
       .then((blob) => copyImageToClipboard(blob))
       .then((ok) => {
-        if (ok) { flashButton(btn, 'Copied ✓', 500); toast('Image copied — paste into the page (⌘/Ctrl+V)'); setTimeout(() => window.close(), 800); }
+        if (ok) { flashButton(btn, 'Copied ✓', 500); toast('Image copied — paste with ⌘/Ctrl+V'); setTimeout(() => window.close(), 750); }
         else if (p.url) { navigator.clipboard.writeText(p.url); toast('Link copied (image copy unavailable)'); }
         else toast('Could not copy image', { error: true });
       })
       .catch(() => toast('Could not copy image', { error: true }));
     return;
   }
-  flashButton(btn, 'Injecting…', 800);
-  chrome.runtime.sendMessage({ type: 'PV_INJECT_ACTIVE', id: p.id }, (resp) => {
-    if (resp && resp.ok) {
-      flashButton(btn, 'Injected ✓', 500);
-      setTimeout(() => window.close(), 350);
-    } else if (resp && resp.copied) {
-      toast('No text field here — copied to clipboard');
-      setTimeout(() => window.close(), 900);
-    } else {
-      navigator.clipboard.writeText(p.body || p.url || '').then(
-        () => { toast('No text field here — copied to clipboard'); setTimeout(() => window.close(), 900); },
-        () => toast('Could not inject or copy', { error: true }),
-      );
-    }
-  });
+  navigator.clipboard.writeText(p.body || p.url || '').then(
+    () => { flashButton(btn, 'Copied ✓', 500); toast('Copied — paste with ⌘/Ctrl+V'); setTimeout(() => window.close(), 750); },
+    () => toast('Could not copy', { error: true }),
+  );
 }
 
 function openAdd() {
@@ -154,23 +144,13 @@ async function init() {
   });
 
   $('#list').addEventListener('click', (e) => {
-    const injBtn = e.target.closest('[data-inject]');
     const cpBtn = e.target.closest('[data-copy]');
-    if (injBtn) { inject(injBtn.getAttribute('data-inject'), injBtn); return; }
-    if (cpBtn) {
-      const p = vault.get(cpBtn.getAttribute('data-copy'));
-      if (!p) return;
-      if (p.drive && /^image\//.test(p.drive.mimeType || '')) {
-        flashButton(cpBtn, 'Copying…', 600);
-        vault.blob(p.drive.id).then((b) => copyImageToClipboard(b)).then((ok) => {
-          if (ok) { flashButton(cpBtn, 'Copied ✓'); toast('Image copied — paste into the page'); }
-          else if (p.url) { navigator.clipboard.writeText(p.url); toast('Link copied (image copy unavailable)'); }
-          else toast('Could not copy image', { error: true });
-        }).catch(() => toast('Could not copy image', { error: true }));
-        return;
-      }
-      navigator.clipboard.writeText(p.body || p.url || '').then(
-        () => flashButton(cpBtn, 'Copied ✓'),
+    const linkBtn = e.target.closest('[data-copylink]');
+    if (cpBtn) { copyItem(cpBtn.getAttribute('data-copy'), cpBtn); return; }
+    if (linkBtn) {
+      const p = vault.get(linkBtn.getAttribute('data-copylink'));
+      if (p && p.url) navigator.clipboard.writeText(p.url).then(
+        () => flashButton(linkBtn, 'Copied ✓'),
         () => toast('Could not copy', { error: true }),
       );
     }
