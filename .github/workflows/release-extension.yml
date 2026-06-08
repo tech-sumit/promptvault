@@ -68,12 +68,30 @@ jobs:
             echo "::error::manifest.json missing at zip root"; exit 1; }
           echo "Package OK:"; unzip -l "$ZIP"
 
+      - name: Pack signed CRX (optional)
+        id: crx
+        env:
+          CRX_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          if [ -z "$CRX_KEY" ]; then
+            echo "No CRX_PRIVATE_KEY secret set — skipping CRX (the zip is still published)."
+            exit 0
+          fi
+          printf '%s\n' "$CRX_KEY" > /tmp/crx.pem
+          npm install --no-save crx3 >/dev/null 2>&1
+          CRX="apps/extension/promptvault-${{ steps.v.outputs.version }}.crx"
+          node apps/extension/scripts/pack-crx.mjs /tmp/crx.pem "$CRX" apps/extension/dist
+          rm -f /tmp/crx.pem
+          echo "crx=$CRX" >> "$GITHUB_OUTPUT"
+
       - name: Create or update release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ steps.v.outputs.tag }}"
           VERSION="${{ steps.v.outputs.version }}"
+          ASSETS="apps/extension/promptvault-extension.zip"
+          [ -n "${{ steps.crx.outputs.crx }}" ] && ASSETS="$ASSETS ${{ steps.crx.outputs.crx }}"
           NOTES="$(cat <<EOF
           Chrome Web Store package for PromptVault (Manifest V3).
 
@@ -82,12 +100,13 @@ jobs:
           - manifest version: \`$VERSION\`
           - built from \`apps/extension/src\` (esbuild, target chrome120) by CI from commit \`${{ github.sha }}\`
           - extension tests passing
+          - \`.zip\` → Chrome Web Store upload; \`.crx\` (if present) → signed for sideloading, ID derived from your CRX key (not the Web Store ID)
           EOF
           )"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" apps/extension/promptvault-extension.zip --clobber
+            gh release upload "$TAG" $ASSETS --clobber
             gh release edit "$TAG" --title "PromptVault Extension v$VERSION" --notes "$NOTES"
           else
-            gh release create "$TAG" apps/extension/promptvault-extension.zip \
+            gh release create "$TAG" $ASSETS \
               --title "PromptVault Extension v$VERSION" --notes "$NOTES"
           fi
